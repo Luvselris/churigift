@@ -341,7 +341,7 @@
     .points-badge { font-size: 23px; font-weight: 700; color: var(--pink-deep); line-height: 1.15; }
     .points-sub { font-size: 12px; color: var(--text-muted); font-weight: 600; margin-top: 2px; }
 
-    /* ไพ่สุ่ม 10 ใบ (กริด 5x2) */
+    /* ไพ่สุ่ม 10 ใบ (กริด 5x2) + แอนิเมชันสลับไปมา */
     .draw-head-row {
       display: flex;
       align-items: center;
@@ -351,10 +351,10 @@
     }
 
     .shuffle-mini-btn {
-      background: #fff2f7;
-      border: 1.5px solid var(--border-pastel);
+      background: linear-gradient(135deg, #fff2f7, #ffe1ed);
+      border: 1.5px solid var(--pink-deep);
       color: var(--pink-deep);
-      padding: 4px 11px;
+      padding: 5px 12px;
       border-radius: 999px;
       font-size: 11.5px;
       font-weight: 700;
@@ -362,7 +362,8 @@
       transition: transform 0.15s ease;
     }
 
-    .shuffle-mini-btn:active { transform: scale(0.95); }
+    .shuffle-mini-btn:active { transform: scale(0.94); }
+    .shuffle-mini-btn:disabled { opacity: 0.55; cursor: not-allowed; }
 
     .cards-status-note {
       font-size: 12px;
@@ -377,15 +378,7 @@
       grid-template-columns: repeat(5, 1fr);
       gap: 8px;
       margin-top: 8px;
-    }
-
-    .card-grid-10.shuffling .tarot-card {
-      animation: cardShufflePop 0.35s ease;
-    }
-
-    @keyframes cardShufflePop {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(0.9); }
+      position: relative;
     }
 
     .tarot-card {
@@ -402,7 +395,8 @@
       justify-content: space-between;
       text-align: center;
       cursor: pointer;
-      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.22s ease;
+      will-change: transform;
     }
 
     .tarot-card:hover:not(:disabled) {
@@ -413,12 +407,37 @@
 
     .tarot-card:disabled {
       cursor: not-allowed;
-      opacity: 0.72;
+      opacity: 0.78;
     }
 
     .tarot-card.revealed {
       background: linear-gradient(155deg, #fff0f6 0%, #ffffff 100%);
       border-color: var(--pink-deep);
+      transform: scale(1.03);
+    }
+
+    .tarot-card.shuffle-a {
+      animation: shuffleWaveA 0.36s ease-in-out infinite;
+      border-color: var(--pink-deep);
+    }
+
+    .tarot-card.shuffle-b {
+      animation: shuffleWaveB 0.36s ease-in-out infinite;
+      border-color: #ffa4c6;
+    }
+
+    @keyframes shuffleWaveA {
+      0% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+      35% { transform: translate3d(14px, -7px, 0) rotate(9deg) scale(0.92); }
+      70% { transform: translate3d(-12px, 5px, 0) rotate(-7deg) scale(0.95); }
+      100% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+    }
+
+    @keyframes shuffleWaveB {
+      0% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+      35% { transform: translate3d(-14px, 7px, 0) rotate(-9deg) scale(0.92); }
+      70% { transform: translate3d(12px, -5px, 0) rotate(7deg) scale(0.95); }
+      100% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
     }
 
     .tarot-num {
@@ -557,7 +576,7 @@
         <div class="draw-head-row">
           <span style="width:68px;"></span>
           <div class="search-box-label" style="font-size:15px; margin:0;">Lucky draw</div>
-          <button type="button" class="shuffle-mini-btn" onclick="shuffleDeck(true)">สลับไพ่</button>
+          <button type="button" class="shuffle-mini-btn" id="shuffleCardsBtn" onclick="shuffleDeckWithAnimation(true)">สลับไพ่</button>
         </div>
         <div class="cards-status-note" id="cardsStatusNote">สะสมให้ครบ 10 points เพื่อเลือกเปิดไพ่ 1 ใบค่ะ</div>
 
@@ -621,6 +640,7 @@
     let memberUnsub = null;
     let regAvatarData = "https://files.catbox.moe/0r38hq.jpeg";
     let isDrawingCard = false;
+    let isShufflingDeck = false;
     let deckInitialized = false;
     let deckPrizes = DEFAULT_PRIZES.slice();
     let revealedCards = Array(10).fill(null);
@@ -768,32 +788,84 @@
       regAvatarData = await compressAvatar(f, 240);
     }
 
-    function shuffleDeck(animate = false) {
+    function secureRandomInt(maxExclusive) {
+      if (window.crypto && window.crypto.getRandomValues) {
+        const arr = new Uint32Array(1);
+        window.crypto.getRandomValues(arr);
+        return arr[0] % maxExclusive;
+      }
+      return Math.floor(Math.random() * maxExclusive);
+    }
+
+    function buildShuffledDeck(previousDeck) {
       const base = (shopConfig.prizes && shopConfig.prizes.length === 10)
         ? shopConfig.prizes.slice()
         : DEFAULT_PRIZES.slice();
-      for (let i = base.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [base[i], base[j]] = [base[j], base[i]];
+      const arr = base.slice();
+      for (let round = 0; round < 3; round++) {
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = secureRandomInt(i + 1);
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
       }
-      deckPrizes = base;
+      // พยายามไม่ให้กองใหม่ซ้ำลำดับเดิมทุกช่อง
+      if (Array.isArray(previousDeck) && previousDeck.length === arr.length) {
+        const sameCount = arr.filter((v, i) => v === previousDeck[i]).length;
+        if (sameCount >= 8) {
+          arr.push(arr.shift());
+        }
+      }
+      return arr;
+    }
+
+    function shuffleDeckImmediate() {
+      deckPrizes = buildShuffledDeck(deckPrizes);
       revealedCards = Array(10).fill(null);
       deckInitialized = true;
+      renderCardGrid();
+    }
+
+    function shuffleDeckWithAnimation(showFeedback = false) {
+      if (isDrawingCard || isShufflingDeck) return;
+      isShufflingDeck = true;
+      const shuffleBtn = document.getElementById("shuffleCardsBtn");
+      if (shuffleBtn) shuffleBtn.disabled = true;
+
+      revealedCards = Array(10).fill(null);
+      renderCardGrid();
 
       const grid = document.getElementById("cardGrid10");
-      renderCardGrid();
-      if (animate && grid) {
-        grid.classList.remove("shuffling");
-        void grid.offsetWidth;
-        grid.classList.add("shuffling");
-        setTimeout(() => grid.classList.remove("shuffling"), 380);
-      }
+      const cards = grid ? Array.from(grid.querySelectorAll(".tarot-card")) : [];
+      cards.forEach((el, idx) => {
+        el.classList.add(idx % 2 === 0 ? "shuffle-a" : "shuffle-b");
+      });
+
+      const noteEl = document.getElementById("cardsStatusNote");
+      if (noteEl) noteEl.textContent = "กำลังสลับกองไพ่...";
+
+      let swapTicks = 0;
+      const swapTimer = setInterval(() => {
+        deckPrizes = buildShuffledDeck(deckPrizes);
+        swapTicks++;
+        if (swapTicks >= 4) {
+          clearInterval(swapTimer);
+          cards.forEach(el => el.classList.remove("shuffle-a", "shuffle-b"));
+          deckInitialized = true;
+          isShufflingDeck = false;
+          if (shuffleBtn) shuffleBtn.disabled = false;
+          renderMemberView();
+          if (showFeedback) {
+            const box = document.getElementById("prizeResultBox");
+            if (box) box.style.display = "none";
+          }
+        }
+      }, 260);
     }
 
     function renderCardGrid() {
       const goal = Math.max(1, Number(shopConfig.goalPoints) || 10);
       const pts = Number(currentMember?.points) || 0;
-      const canDraw = !isDrawingCard && pts >= goal;
+      const canDraw = !isDrawingCard && !isShufflingDeck && pts >= goal;
       const grid = document.getElementById("cardGrid10");
 
       grid.innerHTML = Array.from({ length: 10 }, (_, idx) => {
@@ -877,7 +949,7 @@
       if (!doc.exists) return alert("ไม่พบรหัสสมาชิก " + code + " ค่ะ");
 
       currentMember = { id: doc.id, ...doc.data() };
-      shuffleDeck(false);
+      shuffleDeckImmediate();
       document.getElementById("prizeResultBox").style.display = "none";
 
       if (memberUnsub) memberUnsub();
@@ -907,8 +979,13 @@
         ? `สะสมอีก ${remain} points เพื่อแลกรับรางวัล`
         : `ครบ ${goal} points แล้ว! เลือกเปิดไพ่ได้เลยค่ะ`;
 
+      const shuffleBtn = document.getElementById("shuffleCardsBtn");
+      if (shuffleBtn) shuffleBtn.disabled = isDrawingCard || isShufflingDeck;
+
       const noteEl = document.getElementById("cardsStatusNote");
-      if (isDrawingCard) {
+      if (isShufflingDeck) {
+        noteEl.textContent = "กำลังสลับกองไพ่...";
+      } else if (isDrawingCard) {
         noteEl.textContent = "กำลังเปิดไพ่...";
       } else if (pts >= goal) {
         noteEl.textContent = `แตะไพ่ 1 ใบเพื่อสุ่มรับรางวัล (ใช้ ${goal} points)`;
@@ -930,8 +1007,8 @@
     }
 
     async function pickCard(cardIdx) {
-      if (!currentMember || isDrawingCard || revealedCards[cardIdx]) return;
-      if (!deckInitialized) shuffleDeck(false);
+      if (!currentMember || isDrawingCard || isShufflingDeck || revealedCards[cardIdx]) return;
+      if (!deckInitialized) shuffleDeckImmediate();
 
       const goal = Math.max(1, Number(shopConfig.goalPoints) || 10);
       const memberRef = db.collection(DB_COLLECTION).doc("store").collection("members").doc(currentMember.id);
@@ -981,12 +1058,11 @@
         });
       } catch (e) {}
 
-      // สลับกองไพ่ใหม่หลังเปิดเสร็จ เพื่อไม่ให้รอบถัดไปได้รางวัลเดิมซ้ำที่เดิม
+      // สลับกองไพ่ใหม่แบบมีแอนิเมชันหลังเปิดเสร็จ เพื่อไม่ให้รอบถัดไปได้รางวัลเดิมที่เดิม
       setTimeout(() => {
-        shuffleDeck(true);
         isDrawingCard = false;
-        renderMemberView();
-      }, 950);
+        shuffleDeckWithAnimation(false);
+      }, 1050);
     }
 
     const fxLayer = document.getElementById("fxLayer");
@@ -1027,9 +1103,11 @@
           audioEl.load();
         }
         if (currentMember && !deckInitialized) {
-          shuffleDeck(false);
+          shuffleDeckImmediate();
         }
-        if (currentMember) renderMemberView();
+        if (currentMember && !isDrawingCard && !isShufflingDeck) {
+          renderMemberView();
+        }
       }
     });
 
