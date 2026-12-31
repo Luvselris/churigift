@@ -396,9 +396,10 @@
   <audio
     id="bgMusic"
     loop
-    preload="auto"
+    preload="metadata"
     playsinline
-    src="https://file.garden/asG8Gt-rqWIpi3II/%5BAudio%5D%20Raiden%20X%20CHANYEOL%20(%E1%84%8E%E1%85%A1%E1%86%AB%E1%84%8B%E1%85%A7%E1%86%AF)%20%E2%80%93%20Yours%20(Feat.%20LeeHi%20(%E1%84%8B%E1%85%B5%E1%84%92%E1%85%A1%E1%85%B5)%2C%20CHANGMO%20(%E1%84%8E%E1%85%A1%E1%86%BC%E1%85%A6%E1%85%A9)).mp3"
+    crossorigin="anonymous"
+    src="https://files.catbox.moe/rh6iva.mp3"
   ></audio>
 
   <div class="splash-screen" id="splashScreen">
@@ -505,7 +506,7 @@
 
   <script>
     const DB_COLLECTION = "churi_points_app";
-    const DEFAULT_MUSIC = "https://file.garden/asG8Gt-rqWIpi3II/%5BAudio%5D%20Raiden%20X%20CHANYEOL%20(%E1%84%8E%E1%85%A1%E1%86%AB%E1%84%8B%E1%85%A7%E1%86%AF)%20%E2%80%93%20Yours%20(Feat.%20LeeHi%20(%E1%84%8B%E1%85%B5%E1%84%92%E1%85%A1%E1%85%B5)%2C%20CHANGMO%20(%E1%84%8E%E1%85%A1%E1%86%BC%E1%85%A6%E1%85%A9)).mp3";
+    const DEFAULT_MUSIC = "https://files.catbox.moe/rh6iva.mp3";
 
     const DEFAULT_PRIZES = [
       "ลดราคาสินค้าในร้าน 50%",
@@ -560,8 +561,19 @@
     let userPausedMusic = false;
     let hasUnlockedAudio = false;
 
+    let audioCtx = null;
+    let bufferSource = null;
+    let decodedBuffer = null;
+    let isBufferPlaying = false;
+    let loadedBufferUrl = "";
+
+    function getMusicUrl() {
+      return (shopConfig.music || DEFAULT_MUSIC || "").trim();
+    }
+
     function refreshMusicUi() {
-      if (!audioEl.paused) {
+      const playing = (!audioEl.paused && !audioEl.ended) || isBufferPlaying;
+      if (playing) {
         musicBtn.classList.add("playing");
         musicBtn.textContent = "♪ กำลังเล่น";
       } else {
@@ -570,9 +582,44 @@
       }
     }
 
+    function stopBufferAudio() {
+      if (bufferSource) {
+        try { bufferSource.stop(); } catch (e) {}
+        try { bufferSource.disconnect(); } catch (e) {}
+        bufferSource = null;
+      }
+      isBufferPlaying = false;
+    }
+
+    async function playWithWebAudio(url) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return false;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === "suspended") await audioCtx.resume();
+      if (!decodedBuffer || loadedBufferUrl !== url) {
+        const res = await fetch(url, { mode: "cors" });
+        if (!res.ok) return false;
+        const arr = await res.arrayBuffer();
+        decodedBuffer = await audioCtx.decodeAudioData(arr);
+        loadedBufferUrl = url;
+      }
+      stopBufferAudio();
+      const src = audioCtx.createBufferSource();
+      src.buffer = decodedBuffer;
+      src.loop = true;
+      src.connect(audioCtx.destination);
+      src.start(0);
+      bufferSource = src;
+      isBufferPlaying = true;
+      return true;
+    }
+
     async function playMusicNow() {
-      if (!audioEl.getAttribute("src")) {
-        audioEl.setAttribute("src", shopConfig.music || DEFAULT_MUSIC);
+      const url = getMusicUrl();
+      if (!url) return false;
+      if (audioEl.getAttribute("src") !== url) {
+        audioEl.setAttribute("src", url);
+        audioEl.load();
       }
       try {
         await audioEl.play();
@@ -581,6 +628,15 @@
         refreshMusicUi();
         return true;
       } catch (e) {
+        try {
+          const ok = await playWithWebAudio(url);
+          if (ok) {
+            hasUnlockedAudio = true;
+            userPausedMusic = false;
+            refreshMusicUi();
+            return true;
+          }
+        } catch (err2) {}
         refreshMusicUi();
         return false;
       }
@@ -588,24 +644,25 @@
 
     async function toggleMusic(e) {
       if (e) e.stopPropagation();
-      if (audioEl.paused) {
-        const ok = await playMusicNow();
-        if (!ok) {
-          musicBtn.textContent = "แตะอีกครั้ง";
-        }
-      } else {
+      const playing = !audioEl.paused || isBufferPlaying;
+      if (playing) {
         audioEl.pause();
+        stopBufferAudio();
         userPausedMusic = true;
         refreshMusicUi();
+        return;
       }
+      musicBtn.textContent = "กำลังโหลด...";
+      const ok = await playMusicNow();
+      if (!ok) musicBtn.textContent = "แตะอีกครั้ง";
     }
 
-    ["pointerdown", "touchstart", "click"].forEach(evName => {
+    ["pointerdown", "touchstart"].forEach(evName => {
       document.addEventListener(evName, () => {
-        if (!userPausedMusic && audioEl.paused && !hasUnlockedAudio) {
+        if (!userPausedMusic && audioEl.paused && !isBufferPlaying && !hasUnlockedAudio) {
           playMusicNow();
         }
-      }, { passive: true });
+      }, { passive: true, once: true });
     });
 
     audioEl.addEventListener("play", refreshMusicUi);
@@ -875,7 +932,7 @@
         document.getElementById("searchGifImg").src = shopConfig.searchGif || "https://files.catbox.moe/lk4npv.gif";
         document.getElementById("carouselHorseImg").src = shopConfig.carouselImg || "https://files.catbox.moe/93j7qe.png";
 
-        if (shopConfig.music && shopConfig.music !== prevMusic && audioEl.paused) {
+        if (shopConfig.music && shopConfig.music !== prevMusic && audioEl.paused && !isBufferPlaying) {
           audioEl.setAttribute("src", shopConfig.music);
           audioEl.load();
         }
