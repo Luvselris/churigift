@@ -400,9 +400,9 @@
     }
 
     .tarot-face {
-      font-size: 10.5px;
+      font-size: 16px;
       font-weight: 700;
-      color: var(--text-muted);
+      color: var(--pink-deep);
       line-height: 1.25;
       word-break: break-word;
       padding: 0 1px;
@@ -752,7 +752,7 @@
 
       grid.innerHTML = Array.from({ length: 10 }, (_, idx) => {
         const revealed = revealedCards[idx];
-        const label = revealed ? revealed : "no tam ♡";
+        const label = revealed ? revealed : "♡";
         return `
           <button
             type="button"
