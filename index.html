@@ -41,7 +41,6 @@
       position: relative;
     }
 
-    /* ลูกเล่นเกล็ดหิมะ & ดาว โทนขาว-ชมพู (ไม่มีอิโมจิ) */
     .fx-layer {
       position: fixed;
       inset: 0;
@@ -83,7 +82,6 @@
       100% { transform: translate3d(-14px, 112vh, 0) scale(1.05); opacity: 0; }
     }
 
-    /* หน้าโหลด: ชื่อร้าน + โปรไฟล์ */
     .splash-screen {
       position: fixed;
       inset: 0;
@@ -154,6 +152,12 @@
       box-shadow: 0 4px 12px rgba(214, 138, 171, 0.12);
     }
 
+    .pill-btn.playing {
+      border-color: var(--pink-deep);
+      color: var(--pink-deep);
+      background: #fff3f8;
+    }
+
     .pill-btn.primary {
       background: linear-gradient(135deg, #ffa4c6, var(--pink-deep));
       color: #ffffff;
@@ -209,11 +213,7 @@
       margin-bottom: 8px;
     }
 
-    .search-inline {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-    }
+    .search-inline { display: flex; gap: 8px; align-items: center; }
 
     .field-input {
       width: 100%;
@@ -253,21 +253,14 @@
       box-shadow: 0 7px 18px rgba(235, 122, 163, 0.28);
     }
 
-    .pink-btn:disabled { opacity: 0.6; cursor: not-allowed; }
-
-    .bottom-gif-wrap {
-      margin-top: 12px;
-      display: flex;
-      justify-content: center;
+    .pink-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      box-shadow: none;
     }
 
-    .bottom-gif-wrap img {
-      max-width: 190px;
-      width: 100%;
-      height: auto;
-      border-radius: 16px;
-      display: block;
-    }
+    .bottom-gif-wrap { margin-top: 12px; display: flex; justify-content: center; }
+    .bottom-gif-wrap img { max-width: 190px; width: 100%; height: auto; border-radius: 16px; display: block; }
 
     .warn-box {
       background: #fff1f6;
@@ -282,7 +275,6 @@
       text-align: center;
     }
 
-    /* หน้าสมาชิกตามภาพบรีฟ */
     .member-top-center {
       display: flex;
       flex-direction: column;
@@ -292,11 +284,7 @@
       margin-bottom: 14px;
     }
 
-    .member-avatar-wrap {
-      position: relative;
-      width: 96px;
-      height: 96px;
-    }
+    .member-avatar-wrap { position: relative; width: 96px; height: 96px; }
 
     .member-avatar {
       width: 96px;
@@ -325,7 +313,6 @@
     .member-name { font-size: 18px; font-weight: 700; color: var(--text-main); }
     .member-code { font-size: 12.5px; font-weight: 700; color: var(--pink-deep); }
 
-    /* แคปซูลแต้ม + ม้าหมุนตรงกลาง */
     .points-capsule {
       display: flex;
       align-items: center;
@@ -354,7 +341,6 @@
     .points-badge { font-size: 23px; font-weight: 700; color: var(--pink-deep); line-height: 1.15; }
     .points-sub { font-size: 12px; color: var(--text-muted); font-weight: 600; margin-top: 2px; }
 
-    /* วงล้อสุ่มรางวัล 10 ช่อง */
     .wheel-wrap {
       position: relative;
       width: 282px;
@@ -415,7 +401,6 @@
     src="https://file.garden/asG8Gt-rqWIpi3II/%5BAudio%5D%20Raiden%20X%20CHANYEOL%20(%E1%84%8E%E1%85%A1%E1%86%AB%E1%84%8B%E1%85%A7%E1%86%AF)%20%E2%80%93%20Yours%20(Feat.%20LeeHi%20(%E1%84%8B%E1%85%B5%E1%84%92%E1%85%A1%E1%85%B5)%2C%20CHANGMO%20(%E1%84%8E%E1%85%A1%E1%86%BC%E1%85%A6%E1%85%A9)).mp3"
   ></audio>
 
-  <!-- หน้าโหลด: ชื่อร้าน + โปรไฟล์ -->
   <div class="splash-screen" id="splashScreen">
     <img src="https://files.catbox.moe/0r38hq.jpeg" alt="churi" class="splash-avatar">
     <div class="splash-title">churi</div>
@@ -425,12 +410,11 @@
     <div class="top-bar">
       <button type="button" class="pill-btn" onclick="showView('homeView')">หน้าหลัก</button>
       <div style="display:flex; gap:6px;">
-        <button type="button" class="pill-btn" id="musicBtn" onclick="toggleMusic()">♫ เพลง</button>
+        <button type="button" class="pill-btn" id="musicBtn" onclick="toggleMusic(event)">♫ เพลง</button>
         <button type="button" class="pill-btn primary" onclick="showView('registerView')">สมัครสมาชิก</button>
       </div>
     </div>
 
-    <!-- หน้าหลัก -->
     <section id="homeView">
       <div class="card">
         <div class="banner-box">
@@ -455,7 +439,6 @@
       </div>
     </section>
 
-    <!-- หน้าสมัครสมาชิก -->
     <section id="registerView" class="hidden">
       <div class="card">
         <div class="search-box-label" style="font-size:15px;">สมัครสมาชิก · churi</div>
@@ -475,7 +458,6 @@
       </div>
     </section>
 
-    <!-- หน้าสมาชิก (เด้งมาหลังค้นหารหัสสำเร็จ) -->
     <section id="memberView" class="hidden">
       <div class="card">
         <div class="member-top-center">
@@ -507,7 +489,7 @@
           <canvas id="wheelCanvas" width="400" height="400"></canvas>
         </div>
 
-        <button type="button" class="pink-btn" id="spinBtn" onclick="spinWheel()">สุ่มรับรางวัล (หมุนอิสระ)</button>
+        <button type="button" class="pink-btn" id="spinBtn" onclick="spinWheel()" disabled>สะสมให้ครบ 10 แต้มก่อนนะคะ</button>
 
         <div class="prize-banner" id="prizeResultBox" style="display:none;">
           <div class="prize-main" id="prizeResultText"></div>
@@ -568,20 +550,66 @@
     };
 
     let currentMember = null;
+    let memberUnsub = null;
     let regAvatarData = "https://files.catbox.moe/0r38hq.jpeg";
     let currentWheelDeg = 0;
     let isSpinning = false;
 
     const audioEl = document.getElementById("bgMusic");
-    function toggleMusic() {
-      if (audioEl.paused) {
-        audioEl.play().catch(() => {});
-        document.getElementById("musicBtn").textContent = "♪ กำลังเล่น";
+    const musicBtn = document.getElementById("musicBtn");
+    let userPausedMusic = false;
+    let hasUnlockedAudio = false;
+
+    function refreshMusicUi() {
+      if (!audioEl.paused) {
+        musicBtn.classList.add("playing");
+        musicBtn.textContent = "♪ กำลังเล่น";
       } else {
-        audioEl.pause();
-        document.getElementById("musicBtn").textContent = "♫ เพลง";
+        musicBtn.classList.remove("playing");
+        musicBtn.textContent = "♫ เพลง";
       }
     }
+
+    async function playMusicNow() {
+      if (!audioEl.getAttribute("src")) {
+        audioEl.setAttribute("src", shopConfig.music || DEFAULT_MUSIC);
+      }
+      try {
+        await audioEl.play();
+        hasUnlockedAudio = true;
+        userPausedMusic = false;
+        refreshMusicUi();
+        return true;
+      } catch (e) {
+        refreshMusicUi();
+        return false;
+      }
+    }
+
+    async function toggleMusic(e) {
+      if (e) e.stopPropagation();
+      if (audioEl.paused) {
+        const ok = await playMusicNow();
+        if (!ok) {
+          musicBtn.textContent = "แตะอีกครั้ง";
+        }
+      } else {
+        audioEl.pause();
+        userPausedMusic = true;
+        refreshMusicUi();
+      }
+    }
+
+    ["pointerdown", "touchstart", "click"].forEach(evName => {
+      document.addEventListener(evName, () => {
+        if (!userPausedMusic && audioEl.paused && !hasUnlockedAudio) {
+          playMusicNow();
+        }
+      }, { passive: true });
+    });
+
+    audioEl.addEventListener("play", refreshMusicUi);
+    audioEl.addEventListener("pause", refreshMusicUi);
 
     function showView(viewId) {
       ["homeView", "registerView", "memberView"].forEach(id => {
@@ -698,17 +726,26 @@
       const code = document.getElementById("searchCodeInput").value.trim().toUpperCase();
       if (!code) return alert("กรุณากรอกรหัสสมาชิกค่ะ");
 
-      const doc = await db.collection(DB_COLLECTION).doc("store").collection("members").doc(code).get();
+      const ref = db.collection(DB_COLLECTION).doc("store").collection("members").doc(code);
+      const doc = await ref.get();
       if (!doc.exists) return alert("ไม่พบรหัสสมาชิกนี้ค่ะ");
 
       currentMember = { id: doc.id, ...doc.data() };
+      if (memberUnsub) memberUnsub();
+      memberUnsub = ref.onSnapshot(snap => {
+        if (snap.exists) {
+          currentMember = { id: snap.id, ...snap.data() };
+          renderMemberView();
+        }
+      });
+
       renderMemberView();
       showView("memberView");
     }
 
     function renderMemberView() {
       if (!currentMember) return;
-      const goal = Number(shopConfig.goalPoints) || 10;
+      const goal = Math.max(1, Number(shopConfig.goalPoints) || 10);
       const pts = Number(currentMember.points) || 0;
       const remain = Math.max(0, goal - pts);
 
@@ -719,7 +756,19 @@
       document.getElementById("memberPointsText").textContent = `${pts} แต้ม`;
       document.getElementById("memberNeedText").textContent = remain > 0
         ? `สะสมอีก ${remain} แต้มเพื่อแลกรับรางวัล`
-        : "ครบแต้มแลกรับรางวัลแล้ว! กดสุ่มได้เลยค่ะ";
+        : `ครบ ${goal} แต้มแล้ว! กดสุ่มรับรางวัลได้เลยค่ะ`;
+
+      const spinBtn = document.getElementById("spinBtn");
+      if (isSpinning) {
+        spinBtn.disabled = true;
+        spinBtn.textContent = "กำลังหมุน...";
+      } else if (pts >= goal) {
+        spinBtn.disabled = false;
+        spinBtn.textContent = `สุ่มรับรางวัล (ใช้ ${goal} แต้ม)`;
+      } else {
+        spinBtn.disabled = true;
+        spinBtn.textContent = `สะสมให้ครบ ${goal} แต้มก่อนนะคะ (ขาดอีก ${remain} แต้ม)`;
+      }
     }
 
     async function updateMemberAvatar(e) {
@@ -734,21 +783,45 @@
 
     async function spinWheel() {
       if (!currentMember || isSpinning) return;
-      isSpinning = true;
-      const btn = document.getElementById("spinBtn");
-      btn.disabled = true;
-
+      const goal = Math.max(1, Number(shopConfig.goalPoints) || 10);
       const prizes = (shopConfig.prizes && shopConfig.prizes.length === 10) ? shopConfig.prizes : DEFAULT_PRIZES;
+
+      const memberRef = db.collection(DB_COLLECTION).doc("store").collection("members").doc(currentMember.id);
       const index = Math.floor(Math.random() * 10);
+      const prize = prizes[index];
+      const bonusPoints = /2\s*แต้ม/.test(prize) ? 2 : 0;
+
+      isSpinning = true;
+      renderMemberView();
+
+      try {
+        await db.runTransaction(async tx => {
+          const snap = await tx.get(memberRef);
+          if (!snap.exists) throw new Error("NOT_FOUND");
+          const curPts = Number(snap.data().points) || 0;
+          if (curPts < goal) throw new Error("NOT_ENOUGH_POINTS");
+          const nextPts = Math.max(0, curPts - goal + bonusPoints);
+          tx.update(memberRef, { points: nextPts });
+        });
+      } catch (err) {
+        isSpinning = false;
+        renderMemberView();
+        if (err.message === "NOT_ENOUGH_POINTS") {
+          alert(`แต้มยังไม่ครบ ${goal} แต้มค่ะ ไม่สามารถหมุนได้`);
+        } else {
+          alert("ไม่สามารถทำรายการได้ ลองใหม่อีกครั้งค่ะ");
+        }
+        return;
+      }
+
       const sliceDeg = 360 / 10;
       const targetAngle = 360 - (index * sliceDeg + sliceDeg / 2);
       currentWheelDeg += 360 * 5 + ((targetAngle - (currentWheelDeg % 360) + 360) % 360);
-
       document.getElementById("wheelCanvas").style.transform = `rotate(${currentWheelDeg}deg)`;
 
       setTimeout(async () => {
-        const prize = prizes[index];
-        document.getElementById("prizeResultText").textContent = "ยินดีด้วย! ได้รับ: " + prize;
+        document.getElementById("prizeResultText").textContent =
+          "ยินดีด้วย! ได้รับ: " + prize + (bonusPoints ? ` (+${bonusPoints} แต้ม)` : "");
         document.getElementById("prizeResultBox").style.display = "block";
 
         try {
@@ -756,16 +829,17 @@
             code: currentMember.code,
             name: currentMember.name,
             prize,
+            cost: goal,
+            bonusPoints,
             createdAt: firebase.firestore.FieldValue.serverTimestamp()
           });
         } catch (e) {}
 
         isSpinning = false;
-        btn.disabled = false;
+        renderMemberView();
       }, 4300);
     }
 
-    // ลูกเล่นเกล็ดหิมะ & ดาว โทนขาว-ชมพู (ไม่มีอิโมจิ)
     const fxLayer = document.getElementById("fxLayer");
     for (let i = 0; i < 24; i++) {
       const el = document.createElement("div");
@@ -791,6 +865,7 @@
 
     db.collection(DB_COLLECTION).doc("store").onSnapshot(doc => {
       if (doc.exists && doc.data().config) {
+        const prevMusic = shopConfig.music;
         shopConfig = { ...shopConfig, ...doc.data().config };
         document.getElementById("shopNameText").textContent = shopConfig.shopName || "churi";
         document.getElementById("pageTitle").textContent = (shopConfig.shopName || "churi") + " ♡";
@@ -799,7 +874,8 @@
         document.getElementById("shopAvatarImg").src = shopConfig.profile || "https://files.catbox.moe/0r38hq.jpeg";
         document.getElementById("searchGifImg").src = shopConfig.searchGif || "https://files.catbox.moe/lk4npv.gif";
         document.getElementById("carouselHorseImg").src = shopConfig.carouselImg || "https://files.catbox.moe/93j7qe.png";
-        if (shopConfig.music && audioEl.getAttribute("src") !== shopConfig.music) {
+
+        if (shopConfig.music && shopConfig.music !== prevMusic && audioEl.paused) {
           audioEl.setAttribute("src", shopConfig.music);
           audioEl.load();
         }
