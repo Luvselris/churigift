@@ -429,9 +429,9 @@
       </div>
 
       <div class="card">
-        <div class="search-box-label">ค้นหายูสหรือกรอกโค้ดสะสมแต้ม ♡</div>
+        <div class="search-box-label">ค้นหารหัสสมาชิค ♡</div>
         <div class="search-inline">
-          <input type="text" class="field-input" id="searchCodeInput" placeholder="กรอกโค้ดของคุณ เช่น CH-001 หรือ Mellow001">
+          <input type="text" class="field-input" id="searchCodeInput" placeholder="กรอกรหัสสมาชิคของคุณ เช่น CH-001 หรือที่ลูกค้าตั้งเอง">
           <button type="button" class="search-go-btn" onclick="searchMember()">ค้นหา</button>
         </div>
         <div class="bottom-gif-wrap">
@@ -442,12 +442,12 @@
 
     <section id="registerView" class="hidden">
       <div class="card">
-        <div class="search-box-label" style="font-size:15px;">สมัครสมาชิก · churi</div>
+        <div class="search-box-label" style="font-size:15px;">สมัครสมาชิก churi</div>
         <div class="warn-box">
           คำเตือน: การตั้งชื่อสมาชิกตั้งได้ <strong>ครั้งเดียวเท่านั้น</strong> หากตั้งไปแล้วจะไม่สามารถเปลี่ยนชื่อได้ค่ะ
         </div>
 
-        <input type="text" class="field-input" id="regNameInput" placeholder="ชื่อลูกค้า (ตั้งได้ครั้งเดียว)" maxlength="40" style="margin-bottom:10px;">
+        <input type="text" class="field-input" id="regNameInput" placeholder="ชื่อลูกค้า" maxlength="40" style="margin-bottom:10px;">
         <input type="text" class="field-input" id="regCodeInput" placeholder="รหัสสมาชิก (เว้นว่างให้ระบบสุ่มให้)" maxlength="24" style="margin-bottom:10px;">
 
         <div class="warn-box" style="background:#fff9fb; border-color:var(--border-pastel); color:var(--text-muted);">
@@ -455,7 +455,7 @@
         </div>
         <input type="file" accept="image/*" class="field-input" style="margin-bottom:12px;" onchange="pickRegAvatar(event)">
 
-        <button type="button" class="pink-btn" id="regSubmitBtn" onclick="registerMember()">ยืนยันสมัครสมาชิก</button>
+        <button type="button" class="pink-btn" id="regSubmitBtn" onclick="registerMember()">confirm</button>
       </div>
     </section>
 
@@ -483,7 +483,7 @@
       </div>
 
       <div class="card">
-        <div class="search-box-label" style="font-size:15px;">สุ่มรับรางวัล · วงล้อ 10 ช่อง</div>
+        <div class="search-box-label" style="font-size:15px;">Lucky draw</div>
 
         <div class="wheel-wrap">
           <div class="wheel-pointer"></div>
@@ -498,7 +498,7 @@
         </div>
 
         <div class="points-sub" style="margin-top:10px; text-align:center;">
-          หากกดสุ่มแล้วแคปรูปส่งมาให้ทางร้านได้เลยนะคะ
+          churigift
         </div>
       </div>
     </section>
@@ -768,11 +768,11 @@
           points: 0,
           createdAt: firebase.firestore.FieldValue.serverTimestamp()
         });
-        alert("สมัครสำเร็จ! รหัสสมาชิกของคุณคือ " + code + " (ชื่อตั้งถาวรแล้วค่ะ)");
+        alert("finish! รหัสสมาชิกของลูกค้าคือ " + code + " ชื่อตั้งถาวรแล้วค่ะ ");
         document.getElementById("searchCodeInput").value = code;
         await searchMember();
       } catch (err) {
-        alert("สมัครไม่สำเร็จ ลองใหม่อีกครั้งค่ะ");
+        alert("สมัครไม่สำเร็จ ลองใหม่อีกครั้งนะคะ");
       } finally {
         btn.disabled = false;
         btn.textContent = "ยืนยันสมัครสมาชิก";
@@ -864,9 +864,9 @@
         isSpinning = false;
         renderMemberView();
         if (err.message === "NOT_ENOUGH_POINTS") {
-          alert(`แต้มยังไม่ครบ ${goal} แต้มค่ะ ไม่สามารถหมุนได้`);
+          alert(`แต้มยังไม่ครบ ${goal} แต้ม ไม่สามารถหมุนได้นะคะ`);
         } else {
-          alert("ไม่สามารถทำรายการได้ ลองใหม่อีกครั้งค่ะ");
+          alert("ไม่สามารถสุ่มรางวัลได้ ลองใหม่อีกครั้งค่ะ");
         }
         return;
       }
