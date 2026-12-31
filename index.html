@@ -125,7 +125,7 @@
 
     .app-wrap {
       width: 100%;
-      max-width: 430px;
+      max-width: 440px;
       margin: 0 auto;
       padding: 16px 14px 86px;
       position: relative;
@@ -155,7 +155,7 @@
     .pill-btn.playing {
       border-color: var(--pink-deep);
       color: var(--pink-deep);
-      background: #fff3f8;
+      background: #ffffff;
     }
 
     .pill-btn.primary {
@@ -280,7 +280,7 @@
       flex-direction: column;
       align-items: center;
       text-align: center;
-      gap: 6px;
+      gap: 4px;
       margin-bottom: 14px;
     }
 
@@ -311,7 +311,7 @@
     }
 
     .member-name { font-size: 18px; font-weight: 700; color: var(--text-main); }
-    .member-code { font-size: 12.5px; font-weight: 700; color: var(--pink-deep); }
+    .member-code { font-size: 13px; font-weight: 700; color: var(--pink-deep); }
 
     .points-capsule {
       display: flex;
@@ -341,38 +341,79 @@
     .points-badge { font-size: 23px; font-weight: 700; color: var(--pink-deep); line-height: 1.15; }
     .points-sub { font-size: 12px; color: var(--text-muted); font-weight: 600; margin-top: 2px; }
 
-    .wheel-wrap {
+    /* ไพ่สุ่ม 10 ใบ (กริด 5x2) */
+    .cards-status-note {
+      font-size: 12px;
+      color: var(--text-muted);
+      text-align: center;
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+
+    .card-grid-10 {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .tarot-card {
       position: relative;
-      width: 282px;
-      height: 282px;
-      margin: 12px auto 14px;
+      aspect-ratio: 3 / 4.3;
+      border-radius: 14px;
+      border: 1.5px solid #f2c4d6;
+      background: linear-gradient(155deg, #ffffff 0%, #fff4f8 100%);
+      box-shadow: 0 4px 10px rgba(214, 138, 171, 0.12);
+      padding: 6px 4px;
       display: flex;
+      flex-direction: column;
       align-items: center;
-      justify-content: center;
+      justify-content: space-between;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
     }
 
-    .wheel-pointer {
-      position: absolute;
-      top: -10px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 5;
-      width: 0;
-      height: 0;
-      border-left: 13px solid transparent;
-      border-right: 13px solid transparent;
-      border-top: 24px solid var(--pink-deep);
-      filter: drop-shadow(0 3px 6px rgba(235, 122, 163, 0.35));
+    .tarot-card:hover:not(:disabled) {
+      transform: translateY(-3px);
+      border-color: var(--pink-deep);
+      box-shadow: 0 8px 16px rgba(235, 122, 163, 0.22);
     }
 
-    #wheelCanvas {
+    .tarot-card:disabled {
+      cursor: not-allowed;
+      opacity: 0.72;
+    }
+
+    .tarot-card.revealed {
+      background: linear-gradient(155deg, #fff0f6 0%, #ffffff 100%);
+      border-color: var(--pink-deep);
+    }
+
+    .tarot-num {
       width: 100%;
-      height: 100%;
-      border-radius: 50%;
-      border: 5px solid #ffffff;
-      box-shadow: 0 10px 26px rgba(235, 122, 163, 0.25);
-      transition: transform 4.2s cubic-bezier(0.16, 0.88, 0.22, 1);
+      text-align: left;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--pink-deep);
+      line-height: 1;
     }
+
+    .tarot-face {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      line-height: 1.25;
+      word-break: break-word;
+      padding: 0 1px;
+    }
+
+    .tarot-card.revealed .tarot-face {
+      color: var(--text-main);
+      font-size: 9.5px;
+    }
+
+    .tarot-spacer { height: 8px; }
 
     .prize-banner {
       background: #fff2f7;
@@ -380,7 +421,7 @@
       border-radius: 18px;
       padding: 12px;
       text-align: center;
-      margin-top: 10px;
+      margin-top: 12px;
     }
 
     .prize-main { font-size: 14.5px; font-weight: 700; color: var(--pink-deep); }
@@ -409,7 +450,7 @@
 
   <div class="app-wrap">
     <div class="top-bar">
-      <button type="button" class="pill-btn" onclick="showView('homeView')">home</button>
+      <button type="button" class="pill-btn" onclick="showView('homeView')">หน้าหลัก</button>
       <div style="display:flex; gap:6px;">
         <button type="button" class="pill-btn" id="musicBtn" onclick="toggleMusic(event)">song</button>
         <button type="button" class="pill-btn primary" onclick="showView('registerView')">สมัครสมาชิก</button>
@@ -429,9 +470,9 @@
       </div>
 
       <div class="card">
-        <div class="search-box-label">ค้นหารหัสสมาชิก ♡</div>
+        <div class="search-box-label">ค้นหายูสหรือกรอกโค้ดสะสมแต้ม ♡</div>
         <div class="search-inline">
-          <input type="text" class="field-input" id="searchCodeInput" placeholder="กรอกรหัสสมาชิกของคุณ เช่น CH-001">
+          <input type="text" class="field-input" id="searchCodeInput" placeholder="กรอกโค้ดของคุณ เช่น melonbun01">
           <button type="button" class="search-go-btn" onclick="searchMember()">ค้นหา</button>
         </div>
         <div class="bottom-gif-wrap">
@@ -442,13 +483,12 @@
 
     <section id="registerView" class="hidden">
       <div class="card">
-        <div class="search-box-label" style="font-size:15px;">สมัครสมาชิก churi</div>
+        <div class="search-box-label" style="font-size:15px;">sasomtam</div>
         <div class="warn-box">
-          คำเตือน: การตั้งชื่อสมาชิกตั้งได้ <strong>ครั้งเดียวเท่านั้น</strong> หากตั้งไปแล้วจะไม่สามารถเปลี่ยนชื่อได้ค่ะ
+          สามารถตั้งชื่อได้แค่ครั้งเดียวนะคะ ไม่สามารถเปลี่ยนได้อีก
         </div>
 
-        <input type="text" class="field-input" id="regNameInput" placeholder="ชื่อลูกค้า" maxlength="40" style="margin-bottom:10px;">
-        <input type="text" class="field-input" id="regCodeInput" placeholder="รหัสสมาชิก (เว้นว่างให้ระบบสุ่มให้)" maxlength="24" style="margin-bottom:10px;">
+        <input type="text" class="field-input" id="regNameInput" placeholder="ชื่อในการสะสมแต้ม" maxlength="40" style="margin-bottom:10px;">
 
         <div class="warn-box" style="background:#fff9fb; border-color:var(--border-pastel); color:var(--text-muted);">
           รูปโปรไฟล์ตั้งและเปลี่ยนได้หลายครั้งตลอดเวลาค่ะ
@@ -476,28 +516,24 @@
         <div class="points-capsule">
           <img id="carouselHorseImg" src="https://files.catbox.moe/93j7qe.png" alt="" class="capsule-horse">
           <div class="capsule-text">
-            <div class="points-badge" id="memberPointsText">0 แต้ม</div>
-            <div class="points-sub" id="memberNeedText">สะสมอีก 10 แต้มเพื่อแลกรับรางวัล</div>
+            <div class="points-badge" id="memberPointsText">0 points</div>
+            <div class="points-sub" id="memberNeedText">สะสมอีก 10 points เพื่อแลกรับรางวัล</div>
           </div>
         </div>
       </div>
 
       <div class="card">
         <div class="search-box-label" style="font-size:15px;">Lucky draw</div>
+        <div class="cards-status-note" id="cardsStatusNote">สะสมให้ครบ 10 points เพื่อเลือกเปิดไพ่ 1 ใบค่ะ</div>
 
-        <div class="wheel-wrap">
-          <div class="wheel-pointer"></div>
-          <canvas id="wheelCanvas" width="400" height="400"></canvas>
-        </div>
-
-        <button type="button" class="pink-btn" id="spinBtn" onclick="spinWheel()" disabled>สะสมให้ครบ 10 แต้มก่อนนะคะ</button>
+        <div class="card-grid-10" id="cardGrid10"></div>
 
         <div class="prize-banner" id="prizeResultBox" style="display:none;">
           <div class="prize-main" id="prizeResultText"></div>
           <div class="prize-note">หากกดสุ่มแล้วแคปรูปส่งมาให้ทางร้านได้เลยนะคะ</div>
         </div>
 
-        <div class="points-sub" style="margin-top:10px; text-align:center;">
+        <div class="points-sub" style="margin-top:12px; text-align:center;">
           churigift
         </div>
       </div>
@@ -507,6 +543,7 @@
   <script>
     const DB_COLLECTION = "churi_points_app";
     const DEFAULT_MUSIC = "https://files.catbox.moe/rh6iva.mp3";
+    const CODE_PREFIX = "melonbun";
 
     const DEFAULT_PRIZES = [
       "ลดราคาสินค้าในร้าน 50%",
@@ -519,11 +556,6 @@
       "สุ่มได้อีก 1 รอบ ขอให้โชคดีค่ะ",
       "ส่วนลด 5% สำหรับการซื้อขายรอบหน้า",
       "สติ๊กเกอร์ไลน์ 150c"
-    ];
-
-    const WHEEL_COLORS = [
-      "#ffffff", "#ffd9e8", "#fff0f6", "#ffc2db", "#ffffff",
-      "#ffe6f0", "#ffd1e3", "#fff5f9", "#ffb8d5", "#ffeef5"
     ];
 
     const firebaseConfig = {
@@ -553,8 +585,9 @@
     let currentMember = null;
     let memberUnsub = null;
     let regAvatarData = "https://files.catbox.moe/0r38hq.jpeg";
-    let currentWheelDeg = 0;
-    let isSpinning = false;
+    let isDrawingCard = false;
+    let deckPrizes = DEFAULT_PRIZES.slice();
+    let revealedCards = Array(10).fill(null);
 
     const audioEl = document.getElementById("bgMusic");
     const musicBtn = document.getElementById("musicBtn");
@@ -652,9 +685,9 @@
         refreshMusicUi();
         return;
       }
-      musicBtn.textContent = "กำลังโหลด...";
+      musicBtn.textContent = "loading";
       const ok = await playMusicNow();
-      if (!ok) musicBtn.textContent = "แตะอีกครั้ง";
+      if (!ok) musicBtn.textContent = "song";
     }
 
     ["pointerdown", "touchstart"].forEach(evName => {
@@ -699,68 +732,75 @@
       regAvatarData = await compressAvatar(f, 240);
     }
 
-    function drawWheel() {
-      const canvas = document.getElementById("wheelCanvas");
-      const ctx = canvas.getContext("2d");
-      const prizes = (shopConfig.prizes && shopConfig.prizes.length === 10) ? shopConfig.prizes : DEFAULT_PRIZES;
-      const cx = canvas.width / 2;
-      const cy = canvas.height / 2;
-      const r = cx - 6;
-      const step = (Math.PI * 2) / 10;
-
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-      for (let i = 0; i < 10; i++) {
-        const start = i * step - Math.PI / 2;
-        const end = start + step;
-        ctx.beginPath();
-        ctx.moveTo(cx, cy);
-        ctx.arc(cx, cy, r, start, end);
-        ctx.closePath();
-        ctx.fillStyle = WHEEL_COLORS[i % WHEEL_COLORS.length];
-        ctx.fill();
-        ctx.strokeStyle = "#f4bfd4";
-        ctx.lineWidth = 2;
-        ctx.stroke();
-
-        ctx.save();
-        ctx.translate(cx, cy);
-        ctx.rotate(start + step / 2);
-        ctx.textAlign = "right";
-        ctx.fillStyle = "#4c3b47";
-        ctx.font = "bold 12px Mitr, Quicksand, sans-serif";
-        ctx.fillText(String(prizes[i] || "").slice(0, 18), r - 12, 4);
-        ctx.restore();
+    function shuffleDeck() {
+      const base = (shopConfig.prizes && shopConfig.prizes.length === 10)
+        ? shopConfig.prizes.slice()
+        : DEFAULT_PRIZES.slice();
+      for (let i = base.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [base[i], base[j]] = [base[j], base[i]];
       }
+      deckPrizes = base;
+      revealedCards = Array(10).fill(null);
+    }
 
-      ctx.beginPath();
-      ctx.arc(cx, cy, 24, 0, Math.PI * 2);
-      ctx.fillStyle = "#eb7aa3";
-      ctx.fill();
-      ctx.strokeStyle = "#ffffff";
-      ctx.lineWidth = 3;
-      ctx.stroke();
+    function renderCardGrid() {
+      const goal = Math.max(1, Number(shopConfig.goalPoints) || 10);
+      const pts = Number(currentMember?.points) || 0;
+      const canDraw = !isDrawingCard && pts >= goal;
+      const grid = document.getElementById("cardGrid10");
+
+      grid.innerHTML = Array.from({ length: 10 }, (_, idx) => {
+        const revealed = revealedCards[idx];
+        const label = revealed ? revealed : "no tam ♡";
+        return `
+          <button
+            type="button"
+            class="tarot-card ${revealed ? "revealed" : ""}"
+            onclick="pickCard(${idx})"
+            ${canDraw ? "" : "disabled"}
+          >
+            <span class="tarot-num">${idx + 1}</span>
+            <span class="tarot-face">${label}</span>
+            <span class="tarot-spacer"></span>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function normalizeMemberCode(raw) {
+      let s = String(raw || "").trim().toLowerCase().replace(/[^a-z0-9]/g, "");
+      if (!s) return "";
+      if (!s.startsWith(CODE_PREFIX)) {
+        const digits = s.replace(/[^0-9]/g, "");
+        if (!digits) return "";
+        s = CODE_PREFIX + digits;
+      }
+      return s;
+    }
+
+    async function generateUniqueMelonbunCode(membersCol) {
+      for (let i = 0; i < 20; i++) {
+        const num = Math.floor(1 + Math.random() * 99);
+        const code = CODE_PREFIX + String(num).padStart(2, "0");
+        const snap = await membersCol.doc(code).get();
+        if (!snap.exists) return code;
+      }
+      return CODE_PREFIX + String(Math.floor(100 + Math.random() * 900));
     }
 
     async function registerMember() {
       const name = document.getElementById("regNameInput").value.trim();
-      if (!name) return alert("กรุณาตั้งชื่อสมาชิกก่อนค่ะ");
-
-      const rawCode = document.getElementById("regCodeInput").value.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "");
-      const code = rawCode || ("CH-" + String(Math.floor(1000 + Math.random() * 9000)));
+      if (!name) return alert("กรุณาตั้งชื่อในการสะสมแต้มก่อนค่ะ");
 
       const btn = document.getElementById("regSubmitBtn");
       btn.disabled = true;
       btn.textContent = "กำลังสมัคร...";
 
       try {
-        const ref = db.collection(DB_COLLECTION).doc("store").collection("members").doc(code);
-        const existing = await ref.get();
-        if (existing.exists) {
-          alert("รหัสสมาชิกนี้มีอยู่แล้วค่ะ กรุณาใช้รหัสอื่น");
-          return;
-        }
-        await ref.set({
+        const membersCol = db.collection(DB_COLLECTION).doc("store").collection("members");
+        const code = await generateUniqueMelonbunCode(membersCol);
+        await membersCol.doc(code).set({
           code,
           name,
           nameLocked: true,
@@ -768,26 +808,32 @@
           points: 0,
           createdAt: firebase.firestore.FieldValue.serverTimestamp()
         });
-        alert("finish! รหัสสมาชิกของลูกค้าคือ " + code + " ชื่อตั้งถาวรแล้วค่ะ ");
+        alert("สมัครสำเร็จ! รหัสสมาชิกของคุณคือ " + code);
         document.getElementById("searchCodeInput").value = code;
         await searchMember();
       } catch (err) {
         alert("สมัครไม่สำเร็จ ลองใหม่อีกครั้งนะคะ");
       } finally {
         btn.disabled = false;
-        btn.textContent = "ยืนยันสมัครสมาชิก";
+        btn.textContent = "confirm";
       }
     }
 
     async function searchMember() {
-      const code = document.getElementById("searchCodeInput").value.trim().toUpperCase();
-      if (!code) return alert("กรุณากรอกรหัสสมาชิกค่ะ");
+      const raw = document.getElementById("searchCodeInput").value;
+      const code = normalizeMemberCode(raw);
+      if (!code) {
+        return alert("รหัสสมาชิกต้องขึ้นต้นด้วย melonbun ค่ะ เช่น melonbun01");
+      }
 
       const ref = db.collection(DB_COLLECTION).doc("store").collection("members").doc(code);
       const doc = await ref.get();
-      if (!doc.exists) return alert("ไม่พบรหัสสมาชิกนี้ค่ะ");
+      if (!doc.exists) return alert("ไม่พบรหัสสมาชิก " + code + " ค่ะ");
 
       currentMember = { id: doc.id, ...doc.data() };
+      shuffleDeck();
+      document.getElementById("prizeResultBox").style.display = "none";
+
       if (memberUnsub) memberUnsub();
       memberUnsub = ref.onSnapshot(snap => {
         if (snap.exists) {
@@ -808,24 +854,23 @@
 
       document.getElementById("memberAvatarImg").src = currentMember.avatar || shopConfig.profile;
       document.getElementById("memberNameText").textContent = currentMember.name || "-";
-      document.getElementById("memberCodeText").textContent = "รหัสสมาชิก: " + (currentMember.code || currentMember.id);
+      document.getElementById("memberCodeText").textContent = currentMember.code || currentMember.id;
       document.getElementById("carouselHorseImg").src = shopConfig.carouselImg || "https://files.catbox.moe/93j7qe.png";
-      document.getElementById("memberPointsText").textContent = `${pts} แต้ม`;
+      document.getElementById("memberPointsText").textContent = `${pts} points`;
       document.getElementById("memberNeedText").textContent = remain > 0
-        ? `สะสมอีก ${remain} แต้มเพื่อแลกรับรางวัล`
-        : `ครบ ${goal} แต้มแล้ว! กดสุ่มรับรางวัลได้เลยค่ะ`;
+        ? `สะสมอีก ${remain} points เพื่อแลกรับรางวัล`
+        : `ครบ ${goal} points แล้ว! เลือกเปิดไพ่ได้เลยค่ะ`;
 
-      const spinBtn = document.getElementById("spinBtn");
-      if (isSpinning) {
-        spinBtn.disabled = true;
-        spinBtn.textContent = "กำลังหมุน...";
+      const noteEl = document.getElementById("cardsStatusNote");
+      if (isDrawingCard) {
+        noteEl.textContent = "กำลังเปิดไพ่...";
       } else if (pts >= goal) {
-        spinBtn.disabled = false;
-        spinBtn.textContent = `สุ่มรับรางวัล (ใช้ ${goal} แต้ม)`;
+        noteEl.textContent = `แตะไพ่ 1 ใบเพื่อสุ่มรับรางวัล (ใช้ ${goal} points)`;
       } else {
-        spinBtn.disabled = true;
-        spinBtn.textContent = `สะสมให้ครบ ${goal} แต้มก่อนนะคะ (ขาดอีก ${remain} แต้ม)`;
+        noteEl.textContent = `สะสมให้ครบ ${goal} points ก่อนนะคะ (ขาดอีก ${remain} points)`;
       }
+
+      renderCardGrid();
     }
 
     async function updateMemberAvatar(e) {
@@ -838,17 +883,15 @@
       alert("อัปเดตรูปโปรไฟล์เรียบร้อยแล้วค่ะ");
     }
 
-    async function spinWheel() {
-      if (!currentMember || isSpinning) return;
+    async function pickCard(cardIdx) {
+      if (!currentMember || isDrawingCard || revealedCards[cardIdx]) return;
       const goal = Math.max(1, Number(shopConfig.goalPoints) || 10);
-      const prizes = (shopConfig.prizes && shopConfig.prizes.length === 10) ? shopConfig.prizes : DEFAULT_PRIZES;
-
       const memberRef = db.collection(DB_COLLECTION).doc("store").collection("members").doc(currentMember.id);
-      const index = Math.floor(Math.random() * 10);
-      const prize = prizes[index];
+
+      const prize = deckPrizes[cardIdx] || DEFAULT_PRIZES[cardIdx % DEFAULT_PRIZES.length];
       const bonusPoints = /2\s*แต้ม/.test(prize) ? 2 : 0;
 
-      isSpinning = true;
+      isDrawingCard = true;
       renderMemberView();
 
       try {
@@ -861,40 +904,35 @@
           tx.update(memberRef, { points: nextPts });
         });
       } catch (err) {
-        isSpinning = false;
+        isDrawingCard = false;
         renderMemberView();
         if (err.message === "NOT_ENOUGH_POINTS") {
-          alert(`แต้มยังไม่ครบ ${goal} แต้ม ไม่สามารถหมุนได้นะคะ`);
+          alert(`แต้มยังไม่ครบ ${goal} points ค่ะ ไม่สามารถเปิดไพ่ได้`);
         } else {
-          alert("ไม่สามารถสุ่มรางวัลได้ ลองใหม่อีกครั้งค่ะ");
+          alert("ไม่สามารถทำรายการได้ ลองใหม่อีกครั้งค่ะ");
         }
         return;
       }
 
-      const sliceDeg = 360 / 10;
-      const targetAngle = 360 - (index * sliceDeg + sliceDeg / 2);
-      currentWheelDeg += 360 * 5 + ((targetAngle - (currentWheelDeg % 360) + 360) % 360);
-      document.getElementById("wheelCanvas").style.transform = `rotate(${currentWheelDeg}deg)`;
+      revealedCards[cardIdx] = prize;
+      document.getElementById("prizeResultText").textContent =
+        "ยินดีด้วยนะคะคุณได้รับรางวัลคือ " + prize + (bonusPoints ? ` (+${bonusPoints} points)` : "");
+      document.getElementById("prizeResultBox").style.display = "block";
 
-      setTimeout(async () => {
-        document.getElementById("prizeResultText").textContent =
-          "ยินดีด้วย! ได้รับ: " + prize + (bonusPoints ? ` (+${bonusPoints} แต้ม)` : "");
-        document.getElementById("prizeResultBox").style.display = "block";
+      try {
+        await db.collection(DB_COLLECTION).doc("store").collection("spins").add({
+          code: currentMember.code,
+          name: currentMember.name,
+          cardNumber: cardIdx + 1,
+          prize,
+          cost: goal,
+          bonusPoints,
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+      } catch (e) {}
 
-        try {
-          await db.collection(DB_COLLECTION).doc("store").collection("spins").add({
-            code: currentMember.code,
-            name: currentMember.name,
-            prize,
-            cost: goal,
-            bonusPoints,
-            createdAt: firebase.firestore.FieldValue.serverTimestamp()
-          });
-        } catch (e) {}
-
-        isSpinning = false;
-        renderMemberView();
-      }, 4300);
+      isDrawingCard = false;
+      renderMemberView();
     }
 
     const fxLayer = document.getElementById("fxLayer");
@@ -918,8 +956,6 @@
       fxLayer.appendChild(el);
     }
 
-    drawWheel();
-
     db.collection(DB_COLLECTION).doc("store").onSnapshot(doc => {
       if (doc.exists && doc.data().config) {
         const prevMusic = shopConfig.music;
@@ -936,8 +972,10 @@
           audioEl.setAttribute("src", shopConfig.music);
           audioEl.load();
         }
-        drawWheel();
-        if (currentMember) renderMemberView();
+        if (currentMember) {
+          shuffleDeck();
+          renderMemberView();
+        }
       }
     });
 
