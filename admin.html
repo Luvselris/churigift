@@ -48,7 +48,7 @@
     <div id="dashCard" class="hidden">
       <div class="card">
         <div class="title">
-          <span>ตั้งค่าเว็บ &amp; แต้ม</span>
+          <span>ตั้งค่าเว็บ &amp; points</span>
           <button type="button" class="btn-sm" onclick="logout()">ออกระบบ</button>
         </div>
 
@@ -97,19 +97,19 @@
         <label class="label">ลิงก์เพลง (.mp3)</label>
         <input type="text" class="input" id="cfgMusic" placeholder="ลิงก์เพลง">
 
-        <label class="label">เกณฑ์แต้มแลกรางวัล</label>
+        <label class="label">เกณฑ์ points แลกรางวัล</label>
         <input type="number" class="input" id="cfgGoal" placeholder="10" min="1">
 
-        <label class="label">รางวัลบนวงล้อ 10 ช่อง</label>
+        <label class="label">รางวัลบนไพ่สุ่ม 10 ใบ</label>
         <div id="prizesInputs"></div>
 
         <button type="button" class="btn" id="saveCfgBtn" onclick="saveConfig()">บันทึกการตั้งค่า</button>
       </div>
 
       <div class="card">
-        <div class="title"><span>จัดการแต้มสมาชิก</span></div>
+        <div class="title"><span>จัดการ points สมาชิก</span></div>
         <div class="add-box">
-          <input type="text" class="input" id="newMemberCode" placeholder="รหัส เช่น Mellow001" style="margin:0;">
+          <input type="text" class="input" id="newMemberCode" placeholder="เลข/รหัส เช่น 01 หรือ melonbun01" style="margin:0;">
           <input type="text" class="input" id="newMemberName" placeholder="ชื่อลูกค้า" style="margin:0;">
           <button type="button" class="btn-sm" onclick="addMemberByAdmin()" style="flex-shrink:0;">+ เพิ่ม</button>
         </div>
@@ -118,7 +118,7 @@
       </div>
 
       <div class="card">
-        <div class="title"><span>ประวัติการหมุนวงล้อล่าสุด</span></div>
+        <div class="title"><span>ประวัติการเปิดไพ่ล่าสุด</span></div>
         <div id="spinsList"></div>
       </div>
     </div>
@@ -126,6 +126,7 @@
 
   <script>
     const DB_COLLECTION = "churi_points_app";
+    const CODE_PREFIX = "melonbun";
     const _E = "ZXJ0dHdlcm1tbm9sQGdtYWlsLmNvbQ==";
     const _P = "Y2h1cmljcmVtMTE=";
     const MAX_IMG_BYTES = 260000;
@@ -161,6 +162,18 @@
 
     function escapeHtml(s) {
       return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function normalizeMelonbunCode(raw) {
+      const cleaned = String(raw || "").trim().toLowerCase().replace(/[^a-z0-9]/g, "");
+      if (!cleaned) return "";
+      if (cleaned.startsWith(CODE_PREFIX)) {
+        const suffix = cleaned.slice(CODE_PREFIX.length).replace(/[^0-9]/g, "");
+        return CODE_PREFIX + (suffix || String(Math.floor(1 + Math.random() * 99)).padStart(2, "0"));
+      }
+      const digits = cleaned.replace(/[^0-9]/g, "");
+      if (!digits) return "";
+      return CODE_PREFIX + digits;
     }
 
     function syncPreview(inputId) {
@@ -241,7 +254,7 @@
     function renderPrizeInputs(prizes) {
       const box = document.getElementById("prizesInputs");
       box.innerHTML = Array.from({ length: 10 }, (_, i) => `
-        <input type="text" class="input prize-input" value="${escapeHtml(prizes[i] || DEFAULT_PRIZES[i])}" placeholder="รางวัลที่ ${i + 1}">
+        <input type="text" class="input prize-input" value="${escapeHtml(prizes[i] || DEFAULT_PRIZES[i])}" placeholder="รางวัลไพ่ที่ ${i + 1}">
       `).join("");
     }
 
@@ -257,7 +270,7 @@
         const docId = m.id;
         return `
           <div class="row">
-            <div><strong>${escapeHtml(m.code || docId)}</strong> · ${escapeHtml(m.name || "-")} (${Number(m.points) || 0} แต้ม)</div>
+            <div><strong>${escapeHtml(m.code || docId)}</strong> · ${escapeHtml(m.name || "-")} (${Number(m.points) || 0} points)</div>
             <div style="display:flex; gap:4px;">
               <button type="button" class="btn-sm" onclick="changePoints('${escapeHtml(docId)}', 1)">+1</button>
               <button type="button" class="btn-sm" onclick="changePoints('${escapeHtml(docId)}', -1)">-1</button>
@@ -295,8 +308,9 @@
         const list = document.getElementById("spinsList");
         list.innerHTML = snap.docs.map(d => {
           const s = d.data();
-          return `<div class="row"><div><strong>${escapeHtml(s.code)}</strong> (${escapeHtml(s.name)}) → ${escapeHtml(s.prize)}</div></div>`;
-        }).join("") || `<div style="font-size:12.5px; color:#856b7b;">ยังไม่มีประวัติการหมุน</div>`;
+          const cardTag = s.cardNumber ? ` [ไพ่ #${escapeHtml(s.cardNumber)}]` : "";
+          return `<div class="row"><div><strong>${escapeHtml(s.code)}</strong> (${escapeHtml(s.name)})${cardTag} → ${escapeHtml(s.prize)}</div></div>`;
+        }).join("") || `<div style="font-size:12.5px; color:#856b7b;">ยังไม่มีประวัติการเปิดไพ่</div>`;
       });
     }
 
@@ -326,16 +340,17 @@
     }
 
     async function addMemberByAdmin() {
-      const rawCode = document.getElementById("newMemberCode").value.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "");
+      const rawCode = document.getElementById("newMemberCode").value;
       const name = document.getElementById("newMemberName").value.trim();
-      if (!rawCode || !name) return alert("กรอกรหัสและชื่อลูกค้าให้ครบค่ะ");
+      if (!name) return alert("กรอกชื่อลูกค้าให้ครบค่ะ");
 
-      const ref = db.collection(DB_COLLECTION).doc("store").collection("members").doc(rawCode);
+      const code = normalizeMelonbunCode(rawCode) || (CODE_PREFIX + String(Math.floor(1 + Math.random() * 99)).padStart(2, "0"));
+      const ref = db.collection(DB_COLLECTION).doc("store").collection("members").doc(code);
       const snap = await ref.get();
-      if (snap.exists) return alert("รหัสนี้มีอยู่แล้วค่ะ");
+      if (snap.exists) return alert("รหัส " + code + " มีอยู่แล้วค่ะ");
 
       await ref.set({
-        code: rawCode,
+        code,
         name,
         nameLocked: true,
         avatar: document.getElementById("cfgProfile").value.trim() || "https://files.catbox.moe/0r38hq.jpeg",
@@ -345,7 +360,7 @@
 
       document.getElementById("newMemberCode").value = "";
       document.getElementById("newMemberName").value = "";
-      alert("เพิ่มสมาชิก " + rawCode + " เรียบร้อยแล้วค่ะ");
+      alert("เพิ่มสมาชิก " + code + " เรียบร้อยแล้วค่ะ");
     }
 
     async function changePoints(code, delta) {
