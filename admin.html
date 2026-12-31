@@ -22,6 +22,9 @@
     .label { display: block; font-size: 12px; font-weight: 700; color: #856b7b; margin-bottom: 4px; }
     .input { width: 100%; padding: 10px 12px; border-radius: 14px; border: 1.5px solid #f2cadb; background: #fff9fb; font-size: 13px; margin-bottom: 8px; outline: none; color: #4c3b47; }
     .input:focus { border-color: #eb7aa3; background: #ffffff; }
+    .upload-box { background: #fff7fa; border: 1.5px solid #f4d2e0; border-radius: 16px; padding: 10px 12px; margin-bottom: 10px; }
+    .upload-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+    .preview-img { width: 52px; height: 52px; border-radius: 12px; object-fit: cover; border: 1.5px solid #ffd9e8; background: #ffffff; flex-shrink: 0; }
     .btn { width: 100%; padding: 11px 14px; border-radius: 18px; border: none; background: linear-gradient(135deg, #ffa4c6, #eb7aa3); color: #ffffff; font-size: 13.5px; font-weight: 700; cursor: pointer; }
     .btn-sm { padding: 6px 10px; border-radius: 10px; border: 1px solid #f2cadb; background: #fff2f7; color: #4c3b47; font-size: 12px; font-weight: 700; cursor: pointer; }
     .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px; border-radius: 14px; background: #fff7fa; border: 1px solid #f5d6e3; margin-bottom: 8px; font-size: 12.5px; }
@@ -55,17 +58,41 @@
         <label class="label">ไบโอ</label>
         <input type="text" class="input" id="cfgBio" placeholder="sasomtam churi ♡">
 
-        <label class="label">แบนเนอร์</label>
-        <input type="text" class="input" id="cfgBanner" placeholder="ลิงก์แบนเนอร์">
+        <div class="upload-box">
+          <div class="upload-top">
+            <label class="label" style="margin:0;">แบนเนอร์ (เลือกรูปจากเครื่องหรือวางลิงก์)</label>
+            <img id="prev_cfgBanner" class="preview-img" src="https://files.catbox.moe/08w0zf.jpeg" alt="">
+          </div>
+          <input type="file" accept="image/*" class="input" style="background:#ffffff;" onchange="onPickImage(event, 'cfgBanner', 960)">
+          <input type="text" class="input" id="cfgBanner" style="margin:0;" oninput="syncPreview('cfgBanner')">
+        </div>
 
-        <label class="label">โปรไฟล์ร้าน</label>
-        <input type="text" class="input" id="cfgProfile" placeholder="ลิงก์โปรไฟล์">
+        <div class="upload-box">
+          <div class="upload-top">
+            <label class="label" style="margin:0;">โปรไฟล์ร้าน (เลือกรูปจากเครื่องหรือวางลิงก์)</label>
+            <img id="prev_cfgProfile" class="preview-img" src="https://files.catbox.moe/0r38hq.jpeg" alt="">
+          </div>
+          <input type="file" accept="image/*" class="input" style="background:#ffffff;" onchange="onPickImage(event, 'cfgProfile', 512)">
+          <input type="text" class="input" id="cfgProfile" style="margin:0;" oninput="syncPreview('cfgProfile')">
+        </div>
 
-        <label class="label">GIF ด้านล่างค้นหา</label>
-        <input type="text" class="input" id="cfgSearchGif" placeholder="ลิงก์ GIF ด้านล่างค้นหา">
+        <div class="upload-box">
+          <div class="upload-top">
+            <label class="label" style="margin:0;">GIF ด้านล่างค้นหา (เลือกรูปจากเครื่องหรือวางลิงก์)</label>
+            <img id="prev_cfgSearchGif" class="preview-img" src="https://files.catbox.moe/lk4npv.gif" alt="">
+          </div>
+          <input type="file" accept="image/*" class="input" style="background:#ffffff;" onchange="onPickImage(event, 'cfgSearchGif', 512)">
+          <input type="text" class="input" id="cfgSearchGif" style="margin:0;" oninput="syncPreview('cfgSearchGif')">
+        </div>
 
-        <label class="label">รูปม้าหมุนหน้าสมาชิก</label>
-        <input type="text" class="input" id="cfgCarouselImg" placeholder="ลิงก์ม้าหมุนหน้าสมาชิก">
+        <div class="upload-box">
+          <div class="upload-top">
+            <label class="label" style="margin:0;">รูปม้าหมุนหน้าสมาชิก (เลือกรูปจากเครื่องหรือวางลิงก์)</label>
+            <img id="prev_cfgCarouselImg" class="preview-img" src="https://files.catbox.moe/93j7qe.png" alt="">
+          </div>
+          <input type="file" accept="image/*" class="input" style="background:#ffffff;" onchange="onPickImage(event, 'cfgCarouselImg', 512)">
+          <input type="text" class="input" id="cfgCarouselImg" style="margin:0;" oninput="syncPreview('cfgCarouselImg')">
+        </div>
 
         <label class="label">ลิงก์เพลง (.mp3)</label>
         <input type="text" class="input" id="cfgMusic" placeholder="ลิงก์เพลง">
@@ -101,6 +128,7 @@
     const DB_COLLECTION = "churi_points_app";
     const _E = "ZXJ0dHdlcm1tbm9sQGdtYWlsLmNvbQ==";
     const _P = "Y2h1cmljcmVtMTE=";
+    const MAX_IMG_BYTES = 260000;
 
     const DEFAULT_MUSIC = "https://file.garden/asG8Gt-rqWIpi3II/%5BAudio%5D%20Raiden%20X%20CHANYEOL%20(%E1%84%8E%E1%85%A1%E1%86%AB%E1%84%8B%E1%85%A7%E1%86%AF)%20%E2%80%93%20Yours%20(Feat.%20LeeHi%20(%E1%84%8B%E1%85%B5%E1%84%92%E1%85%A1%E1%85%B5)%2C%20CHANGMO%20(%E1%84%8E%E1%85%A1%E1%86%BC%E1%85%A6%E1%85%A9)).mp3";
 
@@ -133,6 +161,65 @@
 
     function escapeHtml(s) {
       return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function syncPreview(inputId) {
+      const val = document.getElementById(inputId).value.trim();
+      const prev = document.getElementById("prev_" + inputId);
+      if (prev && val) prev.src = val;
+    }
+
+    function readFileDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const fr = new FileReader();
+        fr.onload = () => resolve(String(fr.result || ""));
+        fr.onerror = reject;
+        fr.readAsDataURL(file);
+      });
+    }
+
+    async function compressUploadImage(file, maxSide = 640) {
+      const raw = await readFileDataUrl(file);
+      if (file.type === "image/gif" && new Blob([raw]).size <= MAX_IMG_BYTES) return raw;
+      if (new Blob([raw]).size <= MAX_IMG_BYTES) return raw;
+
+      return new Promise(resolve => {
+        const img = new Image();
+        img.onload = () => {
+          let w = img.naturalWidth || maxSide;
+          let h = img.naturalHeight || maxSide;
+          if (Math.max(w, h) > maxSide) {
+            if (w >= h) { h = Math.max(1, Math.round((h * maxSide) / w)); w = maxSide; }
+            else { w = Math.max(1, Math.round((w * maxSide) / h)); h = maxSide; }
+          }
+          const c = document.createElement("canvas");
+          const ctx = c.getContext("2d");
+          const keepPng = file.type === "image/png" || file.type === "image/webp";
+          let q = 0.78;
+          let out = raw;
+          for (let i = 0; i < 10; i++) {
+            c.width = w; c.height = h;
+            ctx.clearRect(0, 0, w, h);
+            ctx.drawImage(img, 0, 0, w, h);
+            out = keepPng && i < 2 ? c.toDataURL("image/png") : c.toDataURL("image/jpeg", q);
+            if (new Blob([out]).size <= MAX_IMG_BYTES) break;
+            q = Math.max(0.4, q - 0.1);
+            if (i >= 4) { w = Math.max(220, Math.round(w * 0.8)); h = Math.max(220, Math.round(h * 0.8)); }
+          }
+          resolve(out);
+        };
+        img.onerror = () => resolve(raw);
+        img.src = raw;
+      });
+    }
+
+    async function onPickImage(e, inputId, maxSide) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const dataUrl = await compressUploadImage(file, maxSide);
+      document.getElementById(inputId).value = dataUrl;
+      syncPreview(inputId);
+      e.target.value = "";
     }
 
     function handleLogin(e) {
@@ -195,6 +282,8 @@
       document.getElementById("cfgCarouselImg").value = cfg.carouselImg || "https://files.catbox.moe/93j7qe.png";
       document.getElementById("cfgMusic").value = cfg.music || DEFAULT_MUSIC;
       document.getElementById("cfgGoal").value = cfg.goalPoints || 10;
+
+      ["cfgBanner", "cfgProfile", "cfgSearchGif", "cfgCarouselImg"].forEach(syncPreview);
       renderPrizeInputs(cfg.prizes || DEFAULT_PRIZES);
 
       db.collection(DB_COLLECTION).doc("store").collection("members").onSnapshot(snap => {
