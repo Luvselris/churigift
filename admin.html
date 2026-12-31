@@ -18,11 +18,14 @@
     body { min-height: 100vh; background: linear-gradient(155deg, #ffffff 0%, #fff4f8 52%, #ffe6f0 100%); color: #4c3b47; padding: 20px 14px 80px; }
     .wrap { width: 100%; max-width: 480px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
     .card { background: #ffffff; border: 2px solid #ffd9e8; border-radius: 24px; padding: 16px; box-shadow: 0 10px 24px rgba(214, 138, 171, 0.14); }
-    .title { font-size: 16px; font-weight: 700; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
-    .input { width: 100%; padding: 10px 12px; border-radius: 14px; border: 1.5px solid #f2cadb; background: #fff9fb; font-size: 13px; margin-bottom: 8px; outline: none; }
+    .title { font-size: 16px; font-weight: 700; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .label { display: block; font-size: 12px; font-weight: 700; color: #856b7b; margin-bottom: 4px; }
+    .input { width: 100%; padding: 10px 12px; border-radius: 14px; border: 1.5px solid #f2cadb; background: #fff9fb; font-size: 13px; margin-bottom: 8px; outline: none; color: #4c3b47; }
+    .input:focus { border-color: #eb7aa3; background: #ffffff; }
     .btn { width: 100%; padding: 11px 14px; border-radius: 18px; border: none; background: linear-gradient(135deg, #ffa4c6, #eb7aa3); color: #ffffff; font-size: 13.5px; font-weight: 700; cursor: pointer; }
     .btn-sm { padding: 6px 10px; border-radius: 10px; border: 1px solid #f2cadb; background: #fff2f7; color: #4c3b47; font-size: 12px; font-weight: 700; cursor: pointer; }
     .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px; border-radius: 14px; background: #fff7fa; border: 1px solid #f5d6e3; margin-bottom: 8px; font-size: 12.5px; }
+    .add-box { display: flex; gap: 6px; margin-bottom: 10px; }
     .hidden { display: none !important; }
   </style>
 </head>
@@ -31,8 +34,10 @@
     <div class="card" id="loginCard">
       <div class="title"><span>Admin Login · churi</span></div>
       <form onsubmit="handleLogin(event)">
-        <input type="email" class="input" id="emailInput" placeholder="อีเมล" required>
-        <input type="password" class="input" id="passInput" placeholder="รหัสผ่าน" required>
+        <label class="label">อีเมล</label>
+        <input type="email" class="input" id="emailInput" placeholder="อีเมลแอดมิน" required>
+        <label class="label">รหัสผ่าน</label>
+        <input type="password" class="input" id="passInput" placeholder="••••••••" required>
         <button type="submit" class="btn">เข้าสู่ระบบ</button>
       </form>
     </div>
@@ -43,20 +48,45 @@
           <span>ตั้งค่าเว็บ &amp; แต้ม</span>
           <button type="button" class="btn-sm" onclick="logout()">ออกระบบ</button>
         </div>
-        <input type="text" class="input" id="cfgShopName" placeholder="ชื่อร้าน">
-        <input type="text" class="input" id="cfgBio" placeholder="ไบโอ">
+
+        <label class="label">ชื่อร้าน</label>
+        <input type="text" class="input" id="cfgShopName" placeholder="churi">
+
+        <label class="label">ไบโอ</label>
+        <input type="text" class="input" id="cfgBio" placeholder="sasomtam churi ♡">
+
+        <label class="label">แบนเนอร์</label>
         <input type="text" class="input" id="cfgBanner" placeholder="ลิงก์แบนเนอร์">
+
+        <label class="label">โปรไฟล์ร้าน</label>
         <input type="text" class="input" id="cfgProfile" placeholder="ลิงก์โปรไฟล์">
+
+        <label class="label">GIF ด้านล่างค้นหา</label>
         <input type="text" class="input" id="cfgSearchGif" placeholder="ลิงก์ GIF ด้านล่างค้นหา">
+
+        <label class="label">รูปม้าหมุนหน้าสมาชิก</label>
         <input type="text" class="input" id="cfgCarouselImg" placeholder="ลิงก์ม้าหมุนหน้าสมาชิก">
+
+        <label class="label">ลิงก์เพลง (.mp3)</label>
         <input type="text" class="input" id="cfgMusic" placeholder="ลิงก์เพลง">
-        <input type="number" class="input" id="cfgGoal" placeholder="เกณฑ์แต้มแลกรางวัล (เช่น 10)">
+
+        <label class="label">เกณฑ์แต้มแลกรางวัล</label>
+        <input type="number" class="input" id="cfgGoal" placeholder="10" min="1">
+
+        <label class="label">รางวัลบนวงล้อ 10 ช่อง</label>
         <div id="prizesInputs"></div>
-        <button type="button" class="btn" onclick="saveConfig()">บันทึกการตั้งค่า</button>
+
+        <button type="button" class="btn" id="saveCfgBtn" onclick="saveConfig()">บันทึกการตั้งค่า</button>
       </div>
 
       <div class="card">
         <div class="title"><span>จัดการแต้มสมาชิก</span></div>
+        <div class="add-box">
+          <input type="text" class="input" id="newMemberCode" placeholder="รหัส เช่น Mellow001" style="margin:0;">
+          <input type="text" class="input" id="newMemberName" placeholder="ชื่อลูกค้า" style="margin:0;">
+          <button type="button" class="btn-sm" onclick="addMemberByAdmin()" style="flex-shrink:0;">+ เพิ่ม</button>
+        </div>
+        <input type="text" class="input" id="memberSearchFilter" placeholder="ค้นหารหัสหรือชื่อสมาชิก..." oninput="renderMembersList()">
         <div id="membersList"></div>
       </div>
 
@@ -71,6 +101,8 @@
     const DB_COLLECTION = "churi_points_app";
     const _E = "ZXJ0dHdlcm1tbm9sQGdtYWlsLmNvbQ==";
     const _P = "Y2h1cmljcmVtMTE=";
+
+    const DEFAULT_MUSIC = "https://file.garden/asG8Gt-rqWIpi3II/%5BAudio%5D%20Raiden%20X%20CHANYEOL%20(%E1%84%8E%E1%85%A1%E1%86%AB%E1%84%8B%E1%85%A7%E1%86%AF)%20%E2%80%93%20Yours%20(Feat.%20LeeHi%20(%E1%84%8B%E1%85%B5%E1%84%92%E1%85%A1%E1%85%B5)%2C%20CHANGMO%20(%E1%84%8E%E1%85%A1%E1%86%BC%E1%85%A6%E1%85%A9)).mp3";
 
     const DEFAULT_PRIZES = [
       "ลดราคาสินค้าในร้าน 50%",
@@ -96,6 +128,8 @@
 
     if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
     const db = firebase.firestore();
+
+    let allMembers = [];
 
     function escapeHtml(s) {
       return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -124,6 +158,29 @@
       `).join("");
     }
 
+    function renderMembersList() {
+      const q = (document.getElementById("memberSearchFilter").value || "").trim().toLowerCase();
+      const list = document.getElementById("membersList");
+      const filtered = allMembers.filter(m =>
+        String(m.code || m.id || "").toLowerCase().includes(q) ||
+        String(m.name || "").toLowerCase().includes(q)
+      );
+
+      list.innerHTML = filtered.map(m => {
+        const docId = m.id;
+        return `
+          <div class="row">
+            <div><strong>${escapeHtml(m.code || docId)}</strong> · ${escapeHtml(m.name || "-")} (${Number(m.points) || 0} แต้ม)</div>
+            <div style="display:flex; gap:4px;">
+              <button type="button" class="btn-sm" onclick="changePoints('${escapeHtml(docId)}', 1)">+1</button>
+              <button type="button" class="btn-sm" onclick="changePoints('${escapeHtml(docId)}', -1)">-1</button>
+              <button type="button" class="btn-sm" onclick="deleteMember('${escapeHtml(docId)}')">ลบ</button>
+            </div>
+          </div>
+        `;
+      }).join("") || `<div style="font-size:12.5px; color:#856b7b;">ยังไม่มีสมาชิก</div>`;
+    }
+
     async function openDash() {
       document.getElementById("loginCard").classList.add("hidden");
       document.getElementById("dashCard").classList.remove("hidden");
@@ -136,24 +193,13 @@
       document.getElementById("cfgProfile").value = cfg.profile || "https://files.catbox.moe/0r38hq.jpeg";
       document.getElementById("cfgSearchGif").value = cfg.searchGif || "https://files.catbox.moe/lk4npv.gif";
       document.getElementById("cfgCarouselImg").value = cfg.carouselImg || "https://files.catbox.moe/93j7qe.png";
-      document.getElementById("cfgMusic").value = cfg.music || "";
+      document.getElementById("cfgMusic").value = cfg.music || DEFAULT_MUSIC;
       document.getElementById("cfgGoal").value = cfg.goalPoints || 10;
       renderPrizeInputs(cfg.prizes || DEFAULT_PRIZES);
 
       db.collection(DB_COLLECTION).doc("store").collection("members").onSnapshot(snap => {
-        const list = document.getElementById("membersList");
-        list.innerHTML = snap.docs.map(d => {
-          const m = d.data();
-          return `
-            <div class="row">
-              <div><strong>${escapeHtml(m.code)}</strong> · ${escapeHtml(m.name)} (${m.points || 0} แต้ม)</div>
-              <div style="display:flex; gap:4px;">
-                <button type="button" class="btn-sm" onclick="changePoints('${d.id}', 1)">+1</button>
-                <button type="button" class="btn-sm" onclick="changePoints('${d.id}', -1)">-1</button>
-              </div>
-            </div>
-          `;
-        }).join("") || `<div style="font-size:12.5px; color:#856b7b;">ยังไม่มีสมาชิก</div>`;
+        allMembers = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderMembersList();
       });
 
       db.collection(DB_COLLECTION).doc("store").collection("spins").orderBy("createdAt", "desc").limit(20).onSnapshot(snap => {
@@ -166,26 +212,62 @@
     }
 
     async function saveConfig() {
-      const prizes = Array.from(document.querySelectorAll(".prize-input")).map(el => el.value.trim()).filter(Boolean);
-      const config = {
-        shopName: document.getElementById("cfgShopName").value.trim() || "churi",
-        bio: document.getElementById("cfgBio").value.trim() || "sasomtam churi ♡",
-        banner: document.getElementById("cfgBanner").value.trim(),
-        profile: document.getElementById("cfgProfile").value.trim(),
-        searchGif: document.getElementById("cfgSearchGif").value.trim(),
-        carouselImg: document.getElementById("cfgCarouselImg").value.trim(),
-        music: document.getElementById("cfgMusic").value.trim(),
-        goalPoints: Number(document.getElementById("cfgGoal").value) || 10,
-        prizes: prizes.length === 10 ? prizes : DEFAULT_PRIZES
-      };
-      await db.collection(DB_COLLECTION).doc("store").set({ config }, { merge: true });
-      alert("บันทึกการตั้งค่าเรียบร้อยแล้วค่ะ");
+      const btn = document.getElementById("saveCfgBtn");
+      btn.disabled = true;
+      btn.textContent = "กำลังบันทึก...";
+      try {
+        const prizes = Array.from(document.querySelectorAll(".prize-input")).map(el => el.value.trim()).filter(Boolean);
+        const config = {
+          shopName: document.getElementById("cfgShopName").value.trim() || "churi",
+          bio: document.getElementById("cfgBio").value.trim() || "sasomtam churi ♡",
+          banner: document.getElementById("cfgBanner").value.trim(),
+          profile: document.getElementById("cfgProfile").value.trim(),
+          searchGif: document.getElementById("cfgSearchGif").value.trim(),
+          carouselImg: document.getElementById("cfgCarouselImg").value.trim(),
+          music: document.getElementById("cfgMusic").value.trim() || DEFAULT_MUSIC,
+          goalPoints: Math.max(1, Number(document.getElementById("cfgGoal").value) || 10),
+          prizes: prizes.length === 10 ? prizes : DEFAULT_PRIZES
+        };
+        await db.collection(DB_COLLECTION).doc("store").set({ config }, { merge: true });
+        alert("บันทึกการตั้งค่าเรียบร้อยแล้วค่ะ");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "บันทึกการตั้งค่า";
+      }
+    }
+
+    async function addMemberByAdmin() {
+      const rawCode = document.getElementById("newMemberCode").value.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "");
+      const name = document.getElementById("newMemberName").value.trim();
+      if (!rawCode || !name) return alert("กรอกรหัสและชื่อลูกค้าให้ครบค่ะ");
+
+      const ref = db.collection(DB_COLLECTION).doc("store").collection("members").doc(rawCode);
+      const snap = await ref.get();
+      if (snap.exists) return alert("รหัสนี้มีอยู่แล้วค่ะ");
+
+      await ref.set({
+        code: rawCode,
+        name,
+        nameLocked: true,
+        avatar: document.getElementById("cfgProfile").value.trim() || "https://files.catbox.moe/0r38hq.jpeg",
+        points: 0,
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+
+      document.getElementById("newMemberCode").value = "";
+      document.getElementById("newMemberName").value = "";
+      alert("เพิ่มสมาชิก " + rawCode + " เรียบร้อยแล้วค่ะ");
     }
 
     async function changePoints(code, delta) {
       await db.collection(DB_COLLECTION).doc("store").collection("members").doc(code).update({
         points: firebase.firestore.FieldValue.increment(delta)
       });
+    }
+
+    async function deleteMember(code) {
+      if (!confirm("ต้องการลบสมาชิก " + code + " ใช่ไหมคะ?")) return;
+      await db.collection(DB_COLLECTION).doc("store").collection("members").doc(code).delete();
     }
 
     if (sessionStorage.getItem("churi_pts_admin") === "1") openDash();
