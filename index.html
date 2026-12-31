@@ -575,10 +575,10 @@
       const playing = (!audioEl.paused && !audioEl.ended) || isBufferPlaying;
       if (playing) {
         musicBtn.classList.add("playing");
-        musicBtn.textContent = "♪ กำลังเล่น";
+        musicBtn.textContent = "now playing";
       } else {
         musicBtn.classList.remove("playing");
-        musicBtn.textContent = "♫ เพลง";
+        musicBtn.textContent = "song";
       }
     }
 
