@@ -83,7 +83,7 @@
       100% { transform: translate3d(-14px, 112vh, 0) scale(1.05); opacity: 0; }
     }
 
-    /* หน้าโหลด */
+    /* หน้าโหลด: ชื่อร้าน + โปรไฟล์ */
     .splash-screen {
       position: fixed;
       inset: 0;
@@ -104,8 +104,8 @@
     }
 
     .splash-avatar {
-      width: 102px;
-      height: 102px;
+      width: 104px;
+      height: 104px;
       border-radius: 50%;
       object-fit: cover;
       border: 4px solid #ffffff;
@@ -114,7 +114,7 @@
     }
 
     .splash-title {
-      font-size: 24px;
+      font-size: 25px;
       font-weight: 700;
       color: var(--text-main);
       letter-spacing: 0.5px;
@@ -127,9 +127,9 @@
 
     .app-wrap {
       width: 100%;
-      max-width: 440px;
+      max-width: 430px;
       margin: 0 auto;
-      padding: 16px 14px 80px;
+      padding: 16px 14px 86px;
       position: relative;
       z-index: 2;
     }
@@ -164,14 +164,14 @@
       background: var(--card-bg);
       border: 2px solid #ffffff;
       border-radius: 28px;
-      padding: 16px;
+      padding: 18px 16px;
       box-shadow: var(--shadow-pastel);
       margin-bottom: 14px;
     }
 
     .banner-box {
       width: 100%;
-      height: 152px;
+      height: 142px;
       border-radius: 20px;
       overflow: hidden;
       background: var(--pink-soft);
@@ -199,9 +199,21 @@
     }
 
     .shop-name { font-size: 21px; font-weight: 700; color: var(--text-main); margin-top: 8px; }
-    .shop-bio { font-size: 13.5px; color: var(--text-muted); margin-top: 4px; white-space: pre-line; }
+    .shop-bio { font-size: 13px; color: var(--text-muted); margin-top: 4px; white-space: pre-line; }
 
-    .section-title { font-size: 15px; font-weight: 700; color: var(--text-main); margin-bottom: 10px; text-align: center; }
+    .search-box-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-main);
+      text-align: center;
+      margin-bottom: 8px;
+    }
+
+    .search-inline {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
 
     .field-input {
       width: 100%;
@@ -212,10 +224,21 @@
       color: var(--text-main);
       font-size: 13.5px;
       outline: none;
-      margin-bottom: 10px;
     }
 
     .field-input:focus { border-color: var(--pink-deep); background: #ffffff; }
+
+    .search-go-btn {
+      padding: 11px 16px;
+      border-radius: 16px;
+      border: none;
+      background: var(--pink-deep);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
 
     .pink-btn {
       width: 100%;
@@ -239,7 +262,7 @@
     }
 
     .bottom-gif-wrap img {
-      max-width: 180px;
+      max-width: 190px;
       width: 100%;
       height: auto;
       border-radius: 16px;
@@ -259,86 +282,83 @@
       text-align: center;
     }
 
-    .member-profile-row {
+    /* หน้าสมาชิกตามภาพบรีฟ */
+    .member-top-center {
       display: flex;
+      flex-direction: column;
       align-items: center;
-      gap: 12px;
+      text-align: center;
+      gap: 6px;
       margin-bottom: 14px;
     }
 
+    .member-avatar-wrap {
+      position: relative;
+      width: 96px;
+      height: 96px;
+    }
+
     .member-avatar {
-      width: 68px;
-      height: 68px;
+      width: 96px;
+      height: 96px;
       border-radius: 50%;
       object-fit: cover;
-      border: 3px solid var(--pink-pastel);
+      border: 3.5px solid var(--pink-pastel);
       background: #fff5f9;
-      flex-shrink: 0;
+      display: block;
     }
 
-    .member-meta { flex: 1; min-width: 0; }
-    .member-name { font-size: 17px; font-weight: 700; color: var(--text-main); }
-    .member-code { font-size: 12.5px; font-weight: 700; color: var(--pink-deep); margin-top: 2px; }
+    .member-avatar-edit {
+      position: absolute;
+      right: -2px;
+      bottom: -2px;
+      background: #ffffff;
+      border: 1.5px solid var(--border-pastel);
+      color: var(--text-main);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
 
-    /* วงล้อ/กรอบม้าหมุนตรงกลางหน้าสมาชิก */
-    .carousel-stage {
-      position: relative;
-      width: 186px;
-      height: 186px;
-      margin: 8px auto 12px;
+    .member-name { font-size: 18px; font-weight: 700; color: var(--text-main); }
+    .member-code { font-size: 12.5px; font-weight: 700; color: var(--pink-deep); }
+
+    /* แคปซูลแต้ม + ม้าหมุนตรงกลาง */
+    .points-capsule {
       display: flex;
       align-items: center;
-      justify-content: center;
+      gap: 12px;
+      background: #fff4f8;
+      border: 2px solid var(--pink-pastel);
+      border-radius: 999px;
+      padding: 10px 16px;
+      box-shadow: inset 0 2px 8px rgba(235, 122, 163, 0.12);
     }
 
-    .carousel-ring {
-      position: absolute;
-      inset: 0;
-      border-radius: 50%;
-      border: 4px dashed #f39ec0;
-      background: radial-gradient(circle, #ffffff 42%, #ffeaf2 100%);
-      animation: ringSpin 14s linear infinite;
-    }
-
-    @keyframes ringSpin {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
-    }
-
-    .carousel-horse {
-      position: relative;
-      z-index: 2;
-      width: 128px;
-      height: 128px;
+    .capsule-horse {
+      width: 68px;
+      height: 68px;
       object-fit: contain;
-      animation: horseBob 2.6s ease-in-out infinite;
+      flex-shrink: 0;
+      animation: horseBob 2.8s ease-in-out infinite;
     }
 
     @keyframes horseBob {
       0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-6px); }
+      50% { transform: translateY(-4px); }
     }
 
-    .points-badge {
-      text-align: center;
-      font-size: 22px;
-      font-weight: 700;
-      color: var(--pink-deep);
-      margin-bottom: 4px;
-    }
-
-    .points-sub {
-      text-align: center;
-      font-size: 13px;
-      color: var(--text-muted);
-      font-weight: 600;
-    }
+    .capsule-text { flex: 1; text-align: center; }
+    .points-badge { font-size: 23px; font-weight: 700; color: var(--pink-deep); line-height: 1.15; }
+    .points-sub { font-size: 12px; color: var(--text-muted); font-weight: 600; margin-top: 2px; }
 
     /* วงล้อสุ่มรางวัล 10 ช่อง */
     .wheel-wrap {
       position: relative;
-      width: 286px;
-      height: 286px;
+      width: 282px;
+      height: 282px;
       margin: 12px auto 14px;
       display: flex;
       align-items: center;
@@ -387,9 +407,15 @@
 
   <div class="fx-layer" id="fxLayer" aria-hidden="true"></div>
 
-  <audio id="bgMusic" loop preload="auto" playsinline src="https://file.garden/asG8Gt-rqWIpi3II/%5BAudio%5D%20Raiden%20X%20CHANYEOL%20(%E1%84%8E%E1%85%A1%E1%86%AB%E1%84%8B%E1%85%A7%E1%86%AF)%20%E2%80%93%20Yours%20(Feat.%20LeeHi%20(%E1%84%8B%E1%85%B5%E1%84%92%E1%85%A1%E1%85%B5)%2C%20CHANGMO%20(%E1%84%8E%E1%85%A1%E1%86%BC%E1%85%A6%E1%85%A9)).mp3"></audio>
+  <audio
+    id="bgMusic"
+    loop
+    preload="auto"
+    playsinline
+    src="https://file.garden/asG8Gt-rqWIpi3II/%5BAudio%5D%20Raiden%20X%20CHANYEOL%20(%E1%84%8E%E1%85%A1%E1%86%AB%E1%84%8B%E1%85%A7%E1%86%AF)%20%E2%80%93%20Yours%20(Feat.%20LeeHi%20(%E1%84%8B%E1%85%B5%E1%84%92%E1%85%A1%E1%85%B5)%2C%20CHANGMO%20(%E1%84%8E%E1%85%A1%E1%86%BC%E1%85%A6%E1%85%A9)).mp3"
+  ></audio>
 
-  <!-- หน้าโหลด -->
+  <!-- หน้าโหลด: ชื่อร้าน + โปรไฟล์ -->
   <div class="splash-screen" id="splashScreen">
     <img src="https://files.catbox.moe/0r38hq.jpeg" alt="churi" class="splash-avatar">
     <div class="splash-title">churi</div>
@@ -397,7 +423,7 @@
 
   <div class="app-wrap">
     <div class="top-bar">
-      <button type="button" class="pill-btn" id="homeNavBtn" onclick="showView('homeView')">หน้าหลัก</button>
+      <button type="button" class="pill-btn" onclick="showView('homeView')">หน้าหลัก</button>
       <div style="display:flex; gap:6px;">
         <button type="button" class="pill-btn" id="musicBtn" onclick="toggleMusic()">♫ เพลง</button>
         <button type="button" class="pill-btn primary" onclick="showView('registerView')">สมัครสมาชิก</button>
@@ -418,9 +444,11 @@
       </div>
 
       <div class="card">
-        <div class="section-title">ค้นหารหัสสมาชิก</div>
-        <input type="text" class="field-input" id="searchCodeInput" placeholder="กรอกรหัสสมาชิก เช่น CH-001">
-        <button type="button" class="pink-btn" onclick="searchMember()">ค้นหาสมาชิก</button>
+        <div class="search-box-label">ค้นหายูสหรือกรอกโค้ดสะสมแต้ม ♡</div>
+        <div class="search-inline">
+          <input type="text" class="field-input" id="searchCodeInput" placeholder="กรอกโค้ดของคุณ เช่น CH-001 หรือ Mellow001">
+          <button type="button" class="search-go-btn" onclick="searchMember()">ค้นหา</button>
+        </div>
         <div class="bottom-gif-wrap">
           <img id="searchGifImg" src="https://files.catbox.moe/lk4npv.gif" alt="">
         </div>
@@ -430,62 +458,63 @@
     <!-- หน้าสมัครสมาชิก -->
     <section id="registerView" class="hidden">
       <div class="card">
-        <div class="section-title">สมัครสมาชิก · churi</div>
+        <div class="search-box-label" style="font-size:15px;">สมัครสมาชิก · churi</div>
         <div class="warn-box">
-          คำเตือน: การตั้งชื่อสมาชิกสามารถตั้งได้ <strong>ครั้งเดียวเท่านั้น</strong> หากตั้งไปแล้วจะไม่สามารถเปลี่ยนชื่อได้ค่ะ
+          คำเตือน: การตั้งชื่อสมาชิกตั้งได้ <strong>ครั้งเดียวเท่านั้น</strong> หากตั้งไปแล้วจะไม่สามารถเปลี่ยนชื่อได้ค่ะ
         </div>
 
-        <input type="text" class="field-input" id="regNameInput" placeholder="ชื่อลูกค้า (ตั้งได้ครั้งเดียว)" maxlength="40" required>
+        <input type="text" class="field-input" id="regNameInput" placeholder="ชื่อลูกค้า (ตั้งได้ครั้งเดียว)" maxlength="40" style="margin-bottom:10px;">
+        <input type="text" class="field-input" id="regCodeInput" placeholder="รหัสสมาชิก (เว้นว่างให้ระบบสุ่มให้)" maxlength="24" style="margin-bottom:10px;">
 
         <div class="warn-box" style="background:#fff9fb; border-color:var(--border-pastel); color:var(--text-muted);">
-          รูปโปรไฟล์สามารถตั้งและเปลี่ยนได้หลายครั้งในภายหลังค่ะ
+          รูปโปรไฟล์ตั้งและเปลี่ยนได้หลายครั้งตลอดเวลาค่ะ
         </div>
-        <input type="file" accept="image/*" class="field-input" onchange="pickRegAvatar(event)">
+        <input type="file" accept="image/*" class="field-input" style="margin-bottom:12px;" onchange="pickRegAvatar(event)">
 
         <button type="button" class="pink-btn" id="regSubmitBtn" onclick="registerMember()">ยืนยันสมัครสมาชิก</button>
       </div>
     </section>
 
-    <!-- หน้าสมาชิก + วงล้อ 10 รางวัล -->
+    <!-- หน้าสมาชิก (เด้งมาหลังค้นหารหัสสำเร็จ) -->
     <section id="memberView" class="hidden">
       <div class="card">
-        <div class="member-profile-row">
-          <img id="memberAvatarImg" src="https://files.catbox.moe/0r38hq.jpeg" alt="" class="member-avatar">
-          <div class="member-meta">
-            <div class="member-name" id="memberNameText">-</div>
-            <div class="member-code" id="memberCodeText">-</div>
+        <div class="member-top-center">
+          <div class="member-avatar-wrap">
+            <img id="memberAvatarImg" src="https://files.catbox.moe/0r38hq.jpeg" alt="" class="member-avatar">
+            <label class="member-avatar-edit">
+              เปลี่ยนรูป
+              <input type="file" accept="image/*" hidden onchange="updateMemberAvatar(event)">
+            </label>
           </div>
-          <label class="pill-btn" style="cursor:pointer;">
-            เปลี่ยนรูป
-            <input type="file" accept="image/*" hidden onchange="updateMemberAvatar(event)">
-          </label>
+          <div class="member-name" id="memberNameText">-</div>
+          <div class="member-code" id="memberCodeText">-</div>
         </div>
 
-        <div class="carousel-stage">
-          <div class="carousel-ring"></div>
-          <img id="carouselHorseImg" src="https://files.catbox.moe/93j7qe.png" alt="ม้าหมุน" class="carousel-horse">
+        <div class="points-capsule">
+          <img id="carouselHorseImg" src="https://files.catbox.moe/93j7qe.png" alt="" class="capsule-horse">
+          <div class="capsule-text">
+            <div class="points-badge" id="memberPointsText">0 แต้ม</div>
+            <div class="points-sub" id="memberNeedText">สะสมอีก 10 แต้มเพื่อแลกรับรางวัล</div>
+          </div>
         </div>
-
-        <div class="points-badge" id="memberPointsText">0 แต้ม</div>
-        <div class="points-sub" id="memberNeedText">สะสมอีก 10 แต้มเพื่อแลกรับรางวัล</div>
       </div>
 
       <div class="card">
-        <div class="section-title">วงล้อสุ่มรางวัล 10 ช่อง</div>
+        <div class="search-box-label" style="font-size:15px;">สุ่มรับรางวัล · วงล้อ 10 ช่อง</div>
 
         <div class="wheel-wrap">
           <div class="wheel-pointer"></div>
           <canvas id="wheelCanvas" width="400" height="400"></canvas>
         </div>
 
-        <button type="button" class="pink-btn" id="spinBtn" onclick="spinWheel()">หมุนวงล้อ (อิสระ)</button>
+        <button type="button" class="pink-btn" id="spinBtn" onclick="spinWheel()">สุ่มรับรางวัล (หมุนอิสระ)</button>
 
         <div class="prize-banner" id="prizeResultBox" style="display:none;">
           <div class="prize-main" id="prizeResultText"></div>
           <div class="prize-note">หากกดสุ่มแล้วแคปรูปส่งมาให้ทางร้านได้เลยนะคะ</div>
         </div>
 
-        <div class="points-sub" style="margin-top:10px;">
+        <div class="points-sub" style="margin-top:10px; text-align:center;">
           หากกดสุ่มแล้วแคปรูปส่งมาให้ทางร้านได้เลยนะคะ
         </div>
       </div>
@@ -615,8 +644,7 @@
         ctx.textAlign = "right";
         ctx.fillStyle = "#4c3b47";
         ctx.font = "bold 12px Mitr, Quicksand, sans-serif";
-        const label = String(prizes[i] || "").slice(0, 18);
-        ctx.fillText(label, r - 12, 4);
+        ctx.fillText(String(prizes[i] || "").slice(0, 18), r - 12, 4);
         ctx.restore();
       }
 
@@ -633,21 +661,28 @@
       const name = document.getElementById("regNameInput").value.trim();
       if (!name) return alert("กรุณาตั้งชื่อสมาชิกก่อนค่ะ");
 
+      const rawCode = document.getElementById("regCodeInput").value.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "");
+      const code = rawCode || ("CH-" + String(Math.floor(1000 + Math.random() * 9000)));
+
       const btn = document.getElementById("regSubmitBtn");
       btn.disabled = true;
       btn.textContent = "กำลังสมัคร...";
 
       try {
-        const code = "CH-" + String(Math.floor(1000 + Math.random() * 9000));
-        const memberDoc = {
+        const ref = db.collection(DB_COLLECTION).doc("store").collection("members").doc(code);
+        const existing = await ref.get();
+        if (existing.exists) {
+          alert("รหัสสมาชิกนี้มีอยู่แล้วค่ะ กรุณาใช้รหัสอื่น");
+          return;
+        }
+        await ref.set({
           code,
           name,
           nameLocked: true,
           avatar: regAvatarData || shopConfig.profile,
           points: 0,
           createdAt: firebase.firestore.FieldValue.serverTimestamp()
-        };
-        await db.collection(DB_COLLECTION).doc("store").collection("members").doc(code).set(memberDoc);
+        });
         alert("สมัครสำเร็จ! รหัสสมาชิกของคุณคือ " + code + " (ชื่อตั้งถาวรแล้วค่ะ)");
         document.getElementById("searchCodeInput").value = code;
         await searchMember();
@@ -679,12 +714,12 @@
 
       document.getElementById("memberAvatarImg").src = currentMember.avatar || shopConfig.profile;
       document.getElementById("memberNameText").textContent = currentMember.name || "-";
-      document.getElementById("memberCodeText").textContent = "รหัส: " + (currentMember.code || currentMember.id);
+      document.getElementById("memberCodeText").textContent = "รหัสสมาชิก: " + (currentMember.code || currentMember.id);
       document.getElementById("carouselHorseImg").src = shopConfig.carouselImg || "https://files.catbox.moe/93j7qe.png";
       document.getElementById("memberPointsText").textContent = `${pts} แต้ม`;
       document.getElementById("memberNeedText").textContent = remain > 0
         ? `สะสมอีก ${remain} แต้มเพื่อแลกรับรางวัล`
-        : "ครบแต้มแลกรับรางวัลแล้ว! หมุนวงล้อได้เลยค่ะ";
+        : "ครบแต้มแลกรับรางวัลแล้ว! กดสุ่มได้เลยค่ะ";
     }
 
     async function updateMemberAvatar(e) {
