@@ -342,6 +342,28 @@
     .points-sub { font-size: 12px; color: var(--text-muted); font-weight: 600; margin-top: 2px; }
 
     /* ไพ่สุ่ม 10 ใบ (กริด 5x2) */
+    .draw-head-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .shuffle-mini-btn {
+      background: #fff2f7;
+      border: 1.5px solid var(--border-pastel);
+      color: var(--pink-deep);
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    .shuffle-mini-btn:active { transform: scale(0.95); }
+
     .cards-status-note {
       font-size: 12px;
       color: var(--text-muted);
@@ -355,6 +377,15 @@
       grid-template-columns: repeat(5, 1fr);
       gap: 8px;
       margin-top: 8px;
+    }
+
+    .card-grid-10.shuffling .tarot-card {
+      animation: cardShufflePop 0.35s ease;
+    }
+
+    @keyframes cardShufflePop {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(0.9); }
     }
 
     .tarot-card {
@@ -523,7 +554,11 @@
       </div>
 
       <div class="card">
-        <div class="search-box-label" style="font-size:15px;">Lucky draw</div>
+        <div class="draw-head-row">
+          <span style="width:68px;"></span>
+          <div class="search-box-label" style="font-size:15px; margin:0;">Lucky draw</div>
+          <button type="button" class="shuffle-mini-btn" onclick="shuffleDeck(true)">สลับไพ่</button>
+        </div>
         <div class="cards-status-note" id="cardsStatusNote">สะสมให้ครบ 10 points เพื่อเลือกเปิดไพ่ 1 ใบค่ะ</div>
 
         <div class="card-grid-10" id="cardGrid10"></div>
@@ -586,6 +621,7 @@
     let memberUnsub = null;
     let regAvatarData = "https://files.catbox.moe/0r38hq.jpeg";
     let isDrawingCard = false;
+    let deckInitialized = false;
     let deckPrizes = DEFAULT_PRIZES.slice();
     let revealedCards = Array(10).fill(null);
 
@@ -732,7 +768,7 @@
       regAvatarData = await compressAvatar(f, 240);
     }
 
-    function shuffleDeck() {
+    function shuffleDeck(animate = false) {
       const base = (shopConfig.prizes && shopConfig.prizes.length === 10)
         ? shopConfig.prizes.slice()
         : DEFAULT_PRIZES.slice();
@@ -742,6 +778,16 @@
       }
       deckPrizes = base;
       revealedCards = Array(10).fill(null);
+      deckInitialized = true;
+
+      const grid = document.getElementById("cardGrid10");
+      renderCardGrid();
+      if (animate && grid) {
+        grid.classList.remove("shuffling");
+        void grid.offsetWidth;
+        grid.classList.add("shuffling");
+        setTimeout(() => grid.classList.remove("shuffling"), 380);
+      }
     }
 
     function renderCardGrid() {
@@ -831,7 +877,7 @@
       if (!doc.exists) return alert("ไม่พบรหัสสมาชิก " + code + " ค่ะ");
 
       currentMember = { id: doc.id, ...doc.data() };
-      shuffleDeck();
+      shuffleDeck(false);
       document.getElementById("prizeResultBox").style.display = "none";
 
       if (memberUnsub) memberUnsub();
@@ -885,6 +931,8 @@
 
     async function pickCard(cardIdx) {
       if (!currentMember || isDrawingCard || revealedCards[cardIdx]) return;
+      if (!deckInitialized) shuffleDeck(false);
+
       const goal = Math.max(1, Number(shopConfig.goalPoints) || 10);
       const memberRef = db.collection(DB_COLLECTION).doc("store").collection("members").doc(currentMember.id);
 
@@ -915,6 +963,8 @@
       }
 
       revealedCards[cardIdx] = prize;
+      renderCardGrid();
+
       document.getElementById("prizeResultText").textContent =
         "ยินดีด้วยนะคะคุณได้รับรางวัลคือ " + prize + (bonusPoints ? ` (+${bonusPoints} points)` : "");
       document.getElementById("prizeResultBox").style.display = "block";
@@ -931,8 +981,12 @@
         });
       } catch (e) {}
 
-      isDrawingCard = false;
-      renderMemberView();
+      // สลับกองไพ่ใหม่หลังเปิดเสร็จ เพื่อไม่ให้รอบถัดไปได้รางวัลเดิมซ้ำที่เดิม
+      setTimeout(() => {
+        shuffleDeck(true);
+        isDrawingCard = false;
+        renderMemberView();
+      }, 950);
     }
 
     const fxLayer = document.getElementById("fxLayer");
@@ -972,10 +1026,10 @@
           audioEl.setAttribute("src", shopConfig.music);
           audioEl.load();
         }
-        if (currentMember) {
-          shuffleDeck();
-          renderMemberView();
+        if (currentMember && !deckInitialized) {
+          shuffleDeck(false);
         }
+        if (currentMember) renderMemberView();
       }
     });
 
