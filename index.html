@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title id="pageTitle">churi ♡ points</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Mitr:wght@300;400;500;600&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+
+  <style>
+    :root {
+      --pink-pastel: #ffd9e8;
+      --pink-soft: #fff2f7;
+      --pink-deep: #eb7aa3;
+      --card-bg: rgba(255, 255, 255, 0.96);
+      --border-pastel: rgba(235, 122, 163, 0.25);
+      --text-main: #4c3b47;
+      --text-muted: #856b7b;
+      --shadow-pastel: 0 12px 28px rgba(214, 138, 171, 0.16);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Quicksand', 'Mitr', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      min-height: 100vh;
+      color: var(--text-main);
+      background: linear-gradient(155deg, #ffffff 0%, #fff4f8 52%, #ffe6f0 100%);
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* ลูกเล่นเกล็ดหิมะ & ดาว โทนขาว-ชมพู (ไม่มีอิโมจิ) */
+    .fx-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    .fx-star {
+      position: absolute;
+      clip-path: polygon(50% 0%, 62% 36%, 100% 50%, 62% 64%, 50% 100%, 38% 64%, 0% 50%, 38% 36%);
+      background: rgba(255, 255, 255, 0.96);
+      filter: drop-shadow(0 0 6px rgba(244, 152, 188, 0.55));
+      opacity: 0;
+      animation: starRise linear infinite;
+    }
+
+    .fx-snow {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.95);
+      box-shadow: 0 0 0 2px rgba(255, 204, 224, 0.45), 0 0 10px rgba(255, 255, 255, 0.95);
+      opacity: 0;
+      animation: snowFall linear infinite;
+    }
+
+    @keyframes starRise {
+      0% { transform: translate3d(0, 20px, 0) rotate(0deg) scale(0.75); opacity: 0; }
+      20% { opacity: 0.9; }
+      55% { opacity: 0.48; }
+      85% { opacity: 0.85; }
+      100% { transform: translate3d(14px, -112vh, 0) rotate(190deg) scale(1.08); opacity: 0; }
+    }
+
+    @keyframes snowFall {
+      0% { transform: translate3d(0, -10vh, 0) scale(0.8); opacity: 0; }
+      15% { opacity: 0.9; }
+      85% { opacity: 0.65; }
+      100% { transform: translate3d(-14px, 112vh, 0) scale(1.05); opacity: 0; }
+    }
+
+    /* หน้าโหลด */
+    .splash-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      background: linear-gradient(155deg, #ffffff 0%, #fff2f7 60%, #ffe4ef 100%);
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+
+    .splash-screen.hide {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .splash-avatar {
+      width: 102px;
+      height: 102px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 4px solid #ffffff;
+      box-shadow: 0 10px 26px rgba(235, 122, 163, 0.28);
+      animation: pulseSoft 1.8s ease-in-out infinite;
+    }
+
+    .splash-title {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--text-main);
+      letter-spacing: 0.5px;
+    }
+
+    @keyframes pulseSoft {
+      0%, 100% { transform: scale(0.97); }
+      50% { transform: scale(1.04); }
+    }
+
+    .app-wrap {
+      width: 100%;
+      max-width: 440px;
+      margin: 0 auto;
+      padding: 16px 14px 80px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .pill-btn {
+      background: var(--card-bg);
+      border: 1.5px solid var(--border-pastel);
+      color: var(--text-main);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(214, 138, 171, 0.12);
+    }
+
+    .pill-btn.primary {
+      background: linear-gradient(135deg, #ffa4c6, var(--pink-deep));
+      color: #ffffff;
+      border-color: #ffffff;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 2px solid #ffffff;
+      border-radius: 28px;
+      padding: 16px;
+      box-shadow: var(--shadow-pastel);
+      margin-bottom: 14px;
+    }
+
+    .banner-box {
+      width: 100%;
+      height: 152px;
+      border-radius: 20px;
+      overflow: hidden;
+      background: var(--pink-soft);
+      border: 2px solid #ffffff;
+    }
+
+    .banner-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .shop-head {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      margin-top: -46px;
+    }
+
+    .shop-avatar {
+      width: 92px;
+      height: 92px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 4px solid #ffffff;
+      background: #fff5f9;
+      box-shadow: 0 6px 18px rgba(235, 122, 163, 0.25);
+    }
+
+    .shop-name { font-size: 21px; font-weight: 700; color: var(--text-main); margin-top: 8px; }
+    .shop-bio { font-size: 13.5px; color: var(--text-muted); margin-top: 4px; white-space: pre-line; }
+
+    .section-title { font-size: 15px; font-weight: 700; color: var(--text-main); margin-bottom: 10px; text-align: center; }
+
+    .field-input {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 16px;
+      border: 1.5px solid var(--border-pastel);
+      background: #fff9fb;
+      color: var(--text-main);
+      font-size: 13.5px;
+      outline: none;
+      margin-bottom: 10px;
+    }
+
+    .field-input:focus { border-color: var(--pink-deep); background: #ffffff; }
+
+    .pink-btn {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 20px;
+      border: 2px solid #ffffff;
+      background: linear-gradient(135deg, #ffa4c6, var(--pink-deep));
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 7px 18px rgba(235, 122, 163, 0.28);
+    }
+
+    .pink-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .bottom-gif-wrap {
+      margin-top: 12px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .bottom-gif-wrap img {
+      max-width: 180px;
+      width: 100%;
+      height: auto;
+      border-radius: 16px;
+      display: block;
+    }
+
+    .warn-box {
+      background: #fff1f6;
+      border: 1.5px solid #f4b6ca;
+      color: #a63d64;
+      border-radius: 16px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      line-height: 1.6;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+
+    .member-profile-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .member-avatar {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid var(--pink-pastel);
+      background: #fff5f9;
+      flex-shrink: 0;
+    }
+
+    .member-meta { flex: 1; min-width: 0; }
+    .member-name { font-size: 17px; font-weight: 700; color: var(--text-main); }
+    .member-code { font-size: 12.5px; font-weight: 700; color: var(--pink-deep); margin-top: 2px; }
+
+    /* วงล้อ/กรอบม้าหมุนตรงกลางหน้าสมาชิก */
+    .carousel-stage {
+      position: relative;
+      width: 186px;
+      height: 186px;
+      margin: 8px auto 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .carousel-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 4px dashed #f39ec0;
+      background: radial-gradient(circle, #ffffff 42%, #ffeaf2 100%);
+      animation: ringSpin 14s linear infinite;
+    }
+
+    @keyframes ringSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .carousel-horse {
+      position: relative;
+      z-index: 2;
+      width: 128px;
+      height: 128px;
+      object-fit: contain;
+      animation: horseBob 2.6s ease-in-out infinite;
+    }
+
+    @keyframes horseBob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .points-badge {
+      text-align: center;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--pink-deep);
+      margin-bottom: 4px;
+    }
+
+    .points-sub {
+      text-align: center;
+      font-size: 13px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    /* วงล้อสุ่มรางวัล 10 ช่อง */
+    .wheel-wrap {
+      position: relative;
+      width: 286px;
+      height: 286px;
+      margin: 12px auto 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .wheel-pointer {
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 5;
+      width: 0;
+      height: 0;
+      border-left: 13px solid transparent;
+      border-right: 13px solid transparent;
+      border-top: 24px solid var(--pink-deep);
+      filter: drop-shadow(0 3px 6px rgba(235, 122, 163, 0.35));
+    }
+
+    #wheelCanvas {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      border: 5px solid #ffffff;
+      box-shadow: 0 10px 26px rgba(235, 122, 163, 0.25);
+      transition: transform 4.2s cubic-bezier(0.16, 0.88, 0.22, 1);
+    }
+
+    .prize-banner {
+      background: #fff2f7;
+      border: 1.5px solid var(--border-pastel);
+      border-radius: 18px;
+      padding: 12px;
+      text-align: center;
+      margin-top: 10px;
+    }
+
+    .prize-main { font-size: 14.5px; font-weight: 700; color: var(--pink-deep); }
+    .prize-note { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <div class="fx-layer" id="fxLayer" aria-hidden="true"></div>
+
+  <audio id="bgMusic" loop preload="auto" playsinline src="https://file.garden/asG8Gt-rqWIpi3II/%5BAudio%5D%20Raiden%20X%20CHANYEOL%20(%E1%84%8E%E1%85%A1%E1%86%AB%E1%84%8B%E1%85%A7%E1%86%AF)%20%E2%80%93%20Yours%20(Feat.%20LeeHi%20(%E1%84%8B%E1%85%B5%E1%84%92%E1%85%A1%E1%85%B5)%2C%20CHANGMO%20(%E1%84%8E%E1%85%A1%E1%86%BC%E1%85%A6%E1%85%A9)).mp3"></audio>
+
+  <!-- หน้าโหลด -->
+  <div class="splash-screen" id="splashScreen">
+    <img src="https://files.catbox.moe/0r38hq.jpeg" alt="churi" class="splash-avatar">
+    <div class="splash-title">churi</div>
+  </div>
+
+  <div class="app-wrap">
+    <div class="top-bar">
+      <button type="button" class="pill-btn" id="homeNavBtn" onclick="showView('homeView')">หน้าหลัก</button>
+      <div style="display:flex; gap:6px;">
+        <button type="button" class="pill-btn" id="musicBtn" onclick="toggleMusic()">♫ เพลง</button>
+        <button type="button" class="pill-btn primary" onclick="showView('registerView')">สมัครสมาชิก</button>
+      </div>
+    </div>
+
+    <!-- หน้าหลัก -->
+    <section id="homeView">
+      <div class="card">
+        <div class="banner-box">
+          <img id="bannerImg" src="https://files.catbox.moe/08w0zf.jpeg" alt="Banner">
+        </div>
+        <div class="shop-head">
+          <img id="shopAvatarImg" src="https://files.catbox.moe/0r38hq.jpeg" alt="Profile" class="shop-avatar">
+          <div class="shop-name" id="shopNameText">churi</div>
+          <div class="shop-bio" id="shopBioText">sasomtam churi ♡</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">ค้นหารหัสสมาชิก</div>
+        <input type="text" class="field-input" id="searchCodeInput" placeholder="กรอกรหัสสมาชิก เช่น CH-001">
+        <button type="button" class="pink-btn" onclick="searchMember()">ค้นหาสมาชิก</button>
+        <div class="bottom-gif-wrap">
+          <img id="searchGifImg" src="https://files.catbox.moe/lk4npv.gif" alt="">
+        </div>
+      </div>
+    </section>
+
+    <!-- หน้าสมัครสมาชิก -->
+    <section id="registerView" class="hidden">
+      <div class="card">
+        <div class="section-title">สมัครสมาชิก · churi</div>
+        <div class="warn-box">
+          คำเตือน: การตั้งชื่อสมาชิกสามารถตั้งได้ <strong>ครั้งเดียวเท่านั้น</strong> หากตั้งไปแล้วจะไม่สามารถเปลี่ยนชื่อได้ค่ะ
+        </div>
+
+        <input type="text" class="field-input" id="regNameInput" placeholder="ชื่อลูกค้า (ตั้งได้ครั้งเดียว)" maxlength="40" required>
+
+        <div class="warn-box" style="background:#fff9fb; border-color:var(--border-pastel); color:var(--text-muted);">
+          รูปโปรไฟล์สามารถตั้งและเปลี่ยนได้หลายครั้งในภายหลังค่ะ
+        </div>
+        <input type="file" accept="image/*" class="field-input" onchange="pickRegAvatar(event)">
+
+        <button type="button" class="pink-btn" id="regSubmitBtn" onclick="registerMember()">ยืนยันสมัครสมาชิก</button>
+      </div>
+    </section>
+
+    <!-- หน้าสมาชิก + วงล้อ 10 รางวัล -->
+    <section id="memberView" class="hidden">
+      <div class="card">
+        <div class="member-profile-row">
+          <img id="memberAvatarImg" src="https://files.catbox.moe/0r38hq.jpeg" alt="" class="member-avatar">
+          <div class="member-meta">
+            <div class="member-name" id="memberNameText">-</div>
+            <div class="member-code" id="memberCodeText">-</div>
+          </div>
+          <label class="pill-btn" style="cursor:pointer;">
+            เปลี่ยนรูป
+            <input type="file" accept="image/*" hidden onchange="updateMemberAvatar(event)">
+          </label>
+        </div>
+
+        <div class="carousel-stage">
+          <div class="carousel-ring"></div>
+          <img id="carouselHorseImg" src="https://files.catbox.moe/93j7qe.png" alt="ม้าหมุน" class="carousel-horse">
+        </div>
+
+        <div class="points-badge" id="memberPointsText">0 แต้ม</div>
+        <div class="points-sub" id="memberNeedText">สะสมอีก 10 แต้มเพื่อแลกรับรางวัล</div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">วงล้อสุ่มรางวัล 10 ช่อง</div>
+
+        <div class="wheel-wrap">
+          <div class="wheel-pointer"></div>
+          <canvas id="wheelCanvas" width="400" height="400"></canvas>
+        </div>
+
+        <button type="button" class="pink-btn" id="spinBtn" onclick="spinWheel()">หมุนวงล้อ (อิสระ)</button>
+
+        <div class="prize-banner" id="prizeResultBox" style="display:none;">
+          <div class="prize-main" id="prizeResultText"></div>
+          <div class="prize-note">หากกดสุ่มแล้วแคปรูปส่งมาให้ทางร้านได้เลยนะคะ</div>
+        </div>
+
+        <div class="points-sub" style="margin-top:10px;">
+          หากกดสุ่มแล้วแคปรูปส่งมาให้ทางร้านได้เลยนะคะ
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const DB_COLLECTION = "churi_points_app";
+    const DEFAULT_MUSIC = "https://file.garden/asG8Gt-rqWIpi3II/%5BAudio%5D%20Raiden%20X%20CHANYEOL%20(%E1%84%8E%E1%85%A1%E1%86%AB%E1%84%8B%E1%85%A7%E1%86%AF)%20%E2%80%93%20Yours%20(Feat.%20LeeHi%20(%E1%84%8B%E1%85%B5%E1%84%92%E1%85%A1%E1%85%B5)%2C%20CHANGMO%20(%E1%84%8E%E1%85%A1%E1%86%BC%E1%85%A6%E1%85%A9)).mp3";
+
+    const DEFAULT_PRIZES = [
+      "ลดราคาสินค้าในร้าน 50%",
+      "สติ๊กเกอร์ไลน์ 50c",
+      "ได้แต้มล่วงหน้า 2 แต้ม",
+      "ลดราคาสินค้าในร้าน 10%",
+      "Netflix ฟรี 2 วัน",
+      "ซื้อครบ 50 thb ลด 20 thb",
+      "ลดทันทีจากราคาที่ซื้อ 30 thb",
+      "สุ่มได้อีก 1 รอบ ขอให้โชคดีค่ะ",
+      "ส่วนลด 5% สำหรับการซื้อขายรอบหน้า",
+      "สติ๊กเกอร์ไลน์ 150c"
+    ];
+
+    const WHEEL_COLORS = [
+      "#ffffff", "#ffd9e8", "#fff0f6", "#ffc2db", "#ffffff",
+      "#ffe6f0", "#ffd1e3", "#fff5f9", "#ffb8d5", "#ffeef5"
+    ];
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCpAGDSy1NRgmLV_g7qJrCpwOhU9MrfQyY",
+      authDomain: "benefitie.firebaseapp.com",
+      projectId: "benefitie",
+      storageBucket: "benefitie.firebasestorage.app",
+      messagingSenderId: "270365672215",
+      appId: "1:270365672215:web:230d1491091e26ce83ed52"
+    };
+
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
+    let shopConfig = {
+      shopName: "churi",
+      bio: "sasomtam churi ♡",
+      banner: "https://files.catbox.moe/08w0zf.jpeg",
+      profile: "https://files.catbox.moe/0r38hq.jpeg",
+      searchGif: "https://files.catbox.moe/lk4npv.gif",
+      carouselImg: "https://files.catbox.moe/93j7qe.png",
+      music: DEFAULT_MUSIC,
+      goalPoints: 10,
+      prizes: DEFAULT_PRIZES.slice()
+    };
+
+    let currentMember = null;
+    let regAvatarData = "https://files.catbox.moe/0r38hq.jpeg";
+    let currentWheelDeg = 0;
+    let isSpinning = false;
+
+    const audioEl = document.getElementById("bgMusic");
+    function toggleMusic() {
+      if (audioEl.paused) {
+        audioEl.play().catch(() => {});
+        document.getElementById("musicBtn").textContent = "♪ กำลังเล่น";
+      } else {
+        audioEl.pause();
+        document.getElementById("musicBtn").textContent = "♫ เพลง";
+      }
+    }
+
+    function showView(viewId) {
+      ["homeView", "registerView", "memberView"].forEach(id => {
+        document.getElementById(id).classList.toggle("hidden", id !== viewId);
+      });
+    }
+
+    function compressAvatar(file, size = 240) {
+      return new Promise(resolve => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const c = document.createElement("canvas");
+            c.width = size; c.height = size;
+            const ctx = c.getContext("2d");
+            const s = Math.min(img.width, img.height);
+            ctx.drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, size, size);
+            resolve(c.toDataURL("image/jpeg", 0.78));
+          };
+          img.src = String(reader.result || "");
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function pickRegAvatar(e) {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      regAvatarData = await compressAvatar(f, 240);
+    }
+
+    function drawWheel() {
+      const canvas = document.getElementById("wheelCanvas");
+      const ctx = canvas.getContext("2d");
+      const prizes = (shopConfig.prizes && shopConfig.prizes.length === 10) ? shopConfig.prizes : DEFAULT_PRIZES;
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2;
+      const r = cx - 6;
+      const step = (Math.PI * 2) / 10;
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      for (let i = 0; i < 10; i++) {
+        const start = i * step - Math.PI / 2;
+        const end = start + step;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, r, start, end);
+        ctx.closePath();
+        ctx.fillStyle = WHEEL_COLORS[i % WHEEL_COLORS.length];
+        ctx.fill();
+        ctx.strokeStyle = "#f4bfd4";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(start + step / 2);
+        ctx.textAlign = "right";
+        ctx.fillStyle = "#4c3b47";
+        ctx.font = "bold 12px Mitr, Quicksand, sans-serif";
+        const label = String(prizes[i] || "").slice(0, 18);
+        ctx.fillText(label, r - 12, 4);
+        ctx.restore();
+      }
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, 24, 0, Math.PI * 2);
+      ctx.fillStyle = "#eb7aa3";
+      ctx.fill();
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 3;
+      ctx.stroke();
+    }
+
+    async function registerMember() {
+      const name = document.getElementById("regNameInput").value.trim();
+      if (!name) return alert("กรุณาตั้งชื่อสมาชิกก่อนค่ะ");
+
+      const btn = document.getElementById("regSubmitBtn");
+      btn.disabled = true;
+      btn.textContent = "กำลังสมัคร...";
+
+      try {
+        const code = "CH-" + String(Math.floor(1000 + Math.random() * 9000));
+        const memberDoc = {
+          code,
+          name,
+          nameLocked: true,
+          avatar: regAvatarData || shopConfig.profile,
+          points: 0,
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        };
+        await db.collection(DB_COLLECTION).doc("store").collection("members").doc(code).set(memberDoc);
+        alert("สมัครสำเร็จ! รหัสสมาชิกของคุณคือ " + code + " (ชื่อตั้งถาวรแล้วค่ะ)");
+        document.getElementById("searchCodeInput").value = code;
+        await searchMember();
+      } catch (err) {
+        alert("สมัครไม่สำเร็จ ลองใหม่อีกครั้งค่ะ");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "ยืนยันสมัครสมาชิก";
+      }
+    }
+
+    async function searchMember() {
+      const code = document.getElementById("searchCodeInput").value.trim().toUpperCase();
+      if (!code) return alert("กรุณากรอกรหัสสมาชิกค่ะ");
+
+      const doc = await db.collection(DB_COLLECTION).doc("store").collection("members").doc(code).get();
+      if (!doc.exists) return alert("ไม่พบรหัสสมาชิกนี้ค่ะ");
+
+      currentMember = { id: doc.id, ...doc.data() };
+      renderMemberView();
+      showView("memberView");
+    }
+
+    function renderMemberView() {
+      if (!currentMember) return;
+      const goal = Number(shopConfig.goalPoints) || 10;
+      const pts = Number(currentMember.points) || 0;
+      const remain = Math.max(0, goal - pts);
+
+      document.getElementById("memberAvatarImg").src = currentMember.avatar || shopConfig.profile;
+      document.getElementById("memberNameText").textContent = currentMember.name || "-";
+      document.getElementById("memberCodeText").textContent = "รหัส: " + (currentMember.code || currentMember.id);
+      document.getElementById("carouselHorseImg").src = shopConfig.carouselImg || "https://files.catbox.moe/93j7qe.png";
+      document.getElementById("memberPointsText").textContent = `${pts} แต้ม`;
+      document.getElementById("memberNeedText").textContent = remain > 0
+        ? `สะสมอีก ${remain} แต้มเพื่อแลกรับรางวัล`
+        : "ครบแต้มแลกรับรางวัลแล้ว! หมุนวงล้อได้เลยค่ะ";
+    }
+
+    async function updateMemberAvatar(e) {
+      const f = e.target.files?.[0];
+      if (!f || !currentMember) return;
+      const dataUrl = await compressAvatar(f, 240);
+      await db.collection(DB_COLLECTION).doc("store").collection("members").doc(currentMember.id).update({ avatar: dataUrl });
+      currentMember.avatar = dataUrl;
+      renderMemberView();
+      alert("อัปเดตรูปโปรไฟล์เรียบร้อยแล้วค่ะ");
+    }
+
+    async function spinWheel() {
+      if (!currentMember || isSpinning) return;
+      isSpinning = true;
+      const btn = document.getElementById("spinBtn");
+      btn.disabled = true;
+
+      const prizes = (shopConfig.prizes && shopConfig.prizes.length === 10) ? shopConfig.prizes : DEFAULT_PRIZES;
+      const index = Math.floor(Math.random() * 10);
+      const sliceDeg = 360 / 10;
+      const targetAngle = 360 - (index * sliceDeg + sliceDeg / 2);
+      currentWheelDeg += 360 * 5 + ((targetAngle - (currentWheelDeg % 360) + 360) % 360);
+
+      document.getElementById("wheelCanvas").style.transform = `rotate(${currentWheelDeg}deg)`;
+
+      setTimeout(async () => {
+        const prize = prizes[index];
+        document.getElementById("prizeResultText").textContent = "ยินดีด้วย! ได้รับ: " + prize;
+        document.getElementById("prizeResultBox").style.display = "block";
+
+        try {
+          await db.collection(DB_COLLECTION).doc("store").collection("spins").add({
+            code: currentMember.code,
+            name: currentMember.name,
+            prize,
+            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+        } catch (e) {}
+
+        isSpinning = false;
+        btn.disabled = false;
+      }, 4300);
+    }
+
+    // ลูกเล่นเกล็ดหิมะ & ดาว โทนขาว-ชมพู (ไม่มีอิโมจิ)
+    const fxLayer = document.getElementById("fxLayer");
+    for (let i = 0; i < 24; i++) {
+      const el = document.createElement("div");
+      if (i % 2 === 0) {
+        const sz = 10 + Math.random() * 12;
+        el.className = "fx-star";
+        el.style.width = sz + "px"; el.style.height = sz + "px";
+        el.style.left = (4 + Math.random() * 92) + "vw"; el.style.bottom = "-24px";
+        el.style.animationDuration = (10 + Math.random() * 7) + "s";
+        el.style.animationDelay = (Math.random() * 8) + "s";
+      } else {
+        const sz = 6 + Math.random() * 7;
+        el.className = "fx-snow";
+        el.style.width = sz + "px"; el.style.height = sz + "px";
+        el.style.left = (4 + Math.random() * 92) + "vw"; el.style.top = "-20px";
+        el.style.animationDuration = (9 + Math.random() * 6) + "s";
+        el.style.animationDelay = (Math.random() * 7) + "s";
+      }
+      fxLayer.appendChild(el);
+    }
+
+    drawWheel();
+
+    db.collection(DB_COLLECTION).doc("store").onSnapshot(doc => {
+      if (doc.exists && doc.data().config) {
+        shopConfig = { ...shopConfig, ...doc.data().config };
+        document.getElementById("shopNameText").textContent = shopConfig.shopName || "churi";
+        document.getElementById("pageTitle").textContent = (shopConfig.shopName || "churi") + " ♡";
+        document.getElementById("shopBioText").textContent = shopConfig.bio || "";
+        document.getElementById("bannerImg").src = shopConfig.banner || "https://files.catbox.moe/08w0zf.jpeg";
+        document.getElementById("shopAvatarImg").src = shopConfig.profile || "https://files.catbox.moe/0r38hq.jpeg";
+        document.getElementById("searchGifImg").src = shopConfig.searchGif || "https://files.catbox.moe/lk4npv.gif";
+        document.getElementById("carouselHorseImg").src = shopConfig.carouselImg || "https://files.catbox.moe/93j7qe.png";
+        if (shopConfig.music && audioEl.getAttribute("src") !== shopConfig.music) {
+          audioEl.setAttribute("src", shopConfig.music);
+          audioEl.load();
+        }
+        drawWheel();
+        if (currentMember) renderMemberView();
+      }
+    });
+
+    window.addEventListener("load", () => {
+      setTimeout(() => document.getElementById("splashScreen").classList.add("hide"), 950);
+    });
+  </script>
+</body>
+</html>
