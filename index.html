@@ -494,7 +494,7 @@
   ></audio>
 
   <div class="splash-screen" id="splashScreen">
-    <img src="https://files.catbox.moe/0r38hq.jpeg" alt="churi" class="splash-avatar">
+    <img src="https://files.catbox.moe/0r38hq.jpeg" alt="churi" class="splash-avatar" onerror="this.style.visibility='hidden'">
     <div class="splash-title">churi</div>
   </div>
 
@@ -595,6 +595,17 @@
   </div>
 
   <script>
+    function hideSplashNow() {
+      const s = document.getElementById("splashScreen");
+      if (s) s.classList.add("hide");
+    }
+
+    // กันหน้าค้าง: ปิด splash สูงสุดภายใน 1.2 วินาที หรือเมื่อเกิด error
+    setTimeout(hideSplashNow, 1200);
+    window.addEventListener("load", () => setTimeout(hideSplashNow, 400));
+    window.addEventListener("error", hideSplashNow);
+    window.addEventListener("unhandledrejection", hideSplashNow);
+
     const DB_COLLECTION = "churi_points_app";
     const DEFAULT_MUSIC = "https://files.catbox.moe/rh6iva.mp3";
     const CODE_PREFIX = "melonbun";
@@ -808,7 +819,6 @@
           [arr[i], arr[j]] = [arr[j], arr[i]];
         }
       }
-      // พยายามไม่ให้กองใหม่ซ้ำลำดับเดิมทุกช่อง
       if (Array.isArray(previousDeck) && previousDeck.length === arr.length) {
         const sameCount = arr.filter((v, i) => v === previousDeck[i]).length;
         if (sameCount >= 8) {
@@ -1109,10 +1119,8 @@
           renderMemberView();
         }
       }
-    });
-
-    window.addEventListener("load", () => {
-      setTimeout(() => document.getElementById("splashScreen").classList.add("hide"), 950);
+    }, () => {
+      hideSplashNow();
     });
   </script>
 </body>
